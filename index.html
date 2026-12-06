@@ -156,7 +156,7 @@
       </div>
     </section>
 
-    <!-- STEP 3：無壓力現況盤點（收集輪廓、不逼精算） -->
+    <!-- STEP 3：無壓力現況盤點（收集輪廓 + 年度守護預算） -->
     <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-5">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div class="flex items-center gap-2">
@@ -179,9 +179,9 @@
 
         <!-- 每月大約可存下多少 -->
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">扣掉生活費後，每月大約能存下多少？（元）</label>
+          <label class="block text-xs font-medium text-slate-600 mb-1">扣掉日常開銷後，每月大約能存下多少？（元）</label>
           <div class="flex items-center gap-2">
-            <input type="number" id="input-monthly-save" value="25000" step="2000"
+            <input type="number" id="input-monthly-save" value="35000" step="2000"
               class="w-full px-3 py-2 border border-slate-300 rounded-lg text-right font-bold text-slate-800 focus:outline-none focus:border-indigo-500" />
             <span class="text-xs text-slate-500 shrink-0">元/月</span>
           </div>
@@ -207,15 +207,78 @@
         </div>
       </div>
 
-      <!-- 生活守護重心（多選標籤，不逼問金額） -->
-      <div>
-        <label class="block text-xs font-medium text-slate-600 mb-2">今年需要特別留預算守護的重心（可複選）</label>
-        <div class="flex flex-wrap gap-2" id="focus-chips">
-          <button type="button" class="focus-chip active text-xs px-3 py-1.5 border border-slate-200 rounded-full transition" data-focus="父母雙親健康與孝親">👴👵 父母雙親健康</button>
-          <button type="button" class="focus-chip text-xs px-3 py-1.5 border border-slate-200 rounded-full transition" data-focus="小孩教育與成長基金">👶 小孩教育撫養</button>
-          <button type="button" class="focus-chip text-xs px-3 py-1.5 border border-slate-200 rounded-full transition" data-focus="毛孩醫療與照護">🐾 毛孩照護</button>
-          <button type="button" class="focus-chip active text-xs px-3 py-1.5 border border-slate-200 rounded-full transition" data-focus="年度國內外旅遊規劃">✈️ 年度旅遊規劃</button>
-          <button type="button" class="focus-chip text-xs px-3 py-1.5 border border-slate-200 rounded-full transition" data-focus="房貸車貸與家庭防護網">🏠 房貸與醫療防護網</button>
+      <!-- 生活守護重心（多選標籤 + 點選後展開該項「一年預估花費」） -->
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">今年需要特別留預算守護的重心（點選可填入一年預估花費）</label>
+          <p class="text-[11px] text-slate-400 mb-2">系統會自動把年度預算攤提進每月現金流，算出扣除守護預算後的真實退休累積速度</p>
+          <div class="flex flex-wrap gap-2" id="focus-chips">
+            <button type="button" class="focus-chip active text-xs px-3 py-1.5 border border-slate-200 rounded-full transition" data-id="parents" data-focus="父母雙親健康與孝親">👴👵 父母雙親健康</button>
+            <button type="button" class="focus-chip text-xs px-3 py-1.5 border border-slate-200 rounded-full transition" data-id="kids" data-focus="小孩教育與成長基金">👶 小孩教育撫養</button>
+            <button type="button" class="focus-chip text-xs px-3 py-1.5 border border-slate-200 rounded-full transition" data-id="pets" data-focus="毛孩醫療與照護">🐾 毛孩照護</button>
+            <button type="button" class="focus-chip active text-xs px-3 py-1.5 border border-slate-200 rounded-full transition" data-id="travel" data-focus="年度國內外旅遊規劃">✈️ 年度旅遊規劃</button>
+            <button type="button" class="focus-chip text-xs px-3 py-1.5 border border-slate-200 rounded-full transition" data-id="protection" data-focus="房貸與醫療防護網">🏠 房貸與醫療防護網</button>
+          </div>
+        </div>
+
+        <!-- 動態展開的「年度預估花費」填寫區 -->
+        <div id="focus-budget-panel" class="bg-indigo-50/60 border border-indigo-100 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-indigo-950">📋 已勾選項目的「一年預估花費」</span>
+            <span id="annual-focus-summary" class="font-bold text-indigo-700">合計 22 萬元/年（約 18,333 元/月）</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="focus-inputs-grid">
+            <!-- 父母雙親 -->
+            <div id="box-parents" class="bg-white p-2.5 rounded-lg border border-indigo-100 flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-slate-700">👴👵 父母孝親/醫療</span>
+              <div class="flex items-center gap-1">
+                <input type="number" id="cost-parents" value="12" min="0" step="1" class="w-16 px-2 py-1 text-xs font-bold text-right border border-slate-200 rounded text-indigo-700" />
+                <span class="text-[11px] text-slate-500">萬/年</span>
+              </div>
+            </div>
+
+            <!-- 小孩教育 -->
+            <div id="box-kids" class="hidden bg-white p-2.5 rounded-lg border border-indigo-100 flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-slate-700">👶 小孩教育/撫養</span>
+              <div class="flex items-center gap-1">
+                <input type="number" id="cost-kids" value="24" min="0" step="1" class="w-16 px-2 py-1 text-xs font-bold text-right border border-slate-200 rounded text-indigo-700" />
+                <span class="text-[11px] text-slate-500">萬/年</span>
+              </div>
+            </div>
+
+            <!-- 毛孩照護 -->
+            <div id="box-pets" class="hidden bg-white p-2.5 rounded-lg border border-indigo-100 flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-slate-700">🐾 毛孩照護/醫療</span>
+              <div class="flex items-center gap-1">
+                <input type="number" id="cost-pets" value="6" min="0" step="1" class="w-16 px-2 py-1 text-xs font-bold text-right border border-slate-200 rounded text-indigo-700" />
+                <span class="text-[11px] text-slate-500">萬/年</span>
+              </div>
+            </div>
+
+            <!-- 年度旅遊 -->
+            <div id="box-travel" class="bg-white p-2.5 rounded-lg border border-indigo-100 flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-slate-700">✈️ 年度旅遊規劃</span>
+              <div class="flex items-center gap-1">
+                <input type="number" id="cost-travel" value="10" min="0" step="1" class="w-16 px-2 py-1 text-xs font-bold text-right border border-slate-200 rounded text-indigo-700" />
+                <span class="text-[11px] text-slate-500">萬/年</span>
+              </div>
+            </div>
+
+            <!-- 房貸與醫療防護 -->
+            <div id="box-protection" class="hidden bg-white p-2.5 rounded-lg border border-indigo-100 flex items-center justify-between gap-2 sm:col-span-2">
+              <span class="text-xs font-medium text-slate-700">🏠 房貸/醫療保障年繳</span>
+              <div class="flex items-center gap-1">
+                <input type="number" id="cost-protection" value="18" min="0" step="1" class="w-16 px-2 py-1 text-xs font-bold text-right border border-slate-200 rounded text-indigo-700" />
+                <span class="text-[11px] text-slate-500">萬/年</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-between items-center text-[11px] text-slate-600 pt-1 border-t border-indigo-100/80">
+            <span>扣除年度守護預算後，實際每月可投入退休金：</span>
+            <span id="net-monthly-invest" class="font-bold text-emerald-700 text-xs">NT$ 16,667 / 月</span>
+          </div>
         </div>
       </div>
     </section>
@@ -240,11 +303,11 @@
         </div>
         <div class="bg-white/10 p-3 rounded-xl">
           <div id="res-years-label" class="text-[11px] text-indigo-200">10 年後預估累積</div>
-          <div id="res-projected" class="text-sm sm:text-base font-bold text-emerald-300 mt-1">706 萬</div>
+          <div id="res-projected" class="text-sm sm:text-base font-bold text-emerald-300 mt-1">566 萬</div>
         </div>
         <div class="bg-white/10 p-3 rounded-xl">
           <div class="text-[11px] text-indigo-200">目標達成率</div>
-          <div id="res-ratio" class="text-sm sm:text-base font-bold text-amber-300 mt-1">59%</div>
+          <div id="res-ratio" class="text-sm sm:text-base font-bold text-amber-300 mt-1">47%</div>
         </div>
       </div>
 
@@ -260,10 +323,10 @@
           <span>流年財富與風險盲點提醒：</span>
         </div>
         <p id="zodiac-advice">
-          火象星座今年行動力強，容易因為「想趕快換跑道或犒賞自己」而出現計畫外開銷。建議先把「父母雙親健康、年度旅遊規劃」的專款獨立出來，避免動用到長期退休本金。
+          火象星座今年行動力與直覺強，容易因為「想快速改變現狀或臨時起意消費」出現破財波動。你今年編列了「父母雙親健康（12萬/年）、年度旅遊規劃（10萬/年）」共 22 萬/年的守護預算，先把這筆專款獨立出來，才不會動用到長期退休本金。
         </p>
         <p id="action-advice" class="text-amber-200 font-medium pt-1">
-          💡 座標校準建議：照目前節奏 10 年後約可累積 706 萬，距離 1,200 萬目標還差約 494 萬。若能透過資產工具優化報酬率或調整每月提撥，可大幅縮短達標時間。
+          💡 座標校準建議：扣除年度守護花費後，實際每月淨投入約 16,667 元，10 年後約可累積 566 萬，距離 1,200 萬目標還差約 634 萬。透過調整配置效率或檢視保單與現金流漏洞，有機會把這段距離補齊。
         </p>
       </div>
 
@@ -271,7 +334,7 @@
       <div class="bg-white text-slate-800 p-4 sm:p-5 rounded-xl space-y-3">
         <div class="font-bold text-sm sm:text-base text-slate-900">想領取「完整流年財務防線配置建議」嗎？</div>
         <p class="text-xs text-slate-500 leading-relaxed">
-          留下你的稱呼與 LINE ID（或手機），我們會根據你剛填寫的星座流年與退休座標，整理一份專屬的「家庭保障缺口與現金流優化重點」傳給你（純健檢分享，絕不強迫推銷）。
+          留下你的稱呼與 LINE ID（或手機），我們會根據你剛填寫的星座流年、年度守護花費與退休座標，整理一份專屬的「家庭保障缺口與現金流優化重點」傳給你（純健檢分享，絕不強迫推銷）。
         </p>
 
         <form id="lead-form" class="space-y-2.5 pt-1">
@@ -289,7 +352,7 @@
           </button>
         </form>
 
-        <!-- 送出後的確認與資料摘要（方便測試時看到收集到的資料） -->
+        <!-- 送出後的確認與資料摘要 -->
         <div id="submit-success" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-900 p-3.5 rounded-xl text-xs space-y-1.5">
           <div class="font-bold text-sm text-emerald-800">✅ 已收到你的流年健檢資料！</div>
           <p>專屬顧問將盡快透過你留下的聯絡方式，把完整分析與安全邊際建議傳給你。</p>
@@ -346,10 +409,19 @@
       });
     });
 
-    // 生活重心多選標籤
+    // 生活重心多選標籤：切換顯示對應的「一年花費」輸入框
     document.querySelectorAll('.focus-chip').forEach(chip => {
       chip.addEventListener('click', () => {
         chip.classList.toggle('active');
+        const boxId = 'box-' + chip.dataset.id;
+        const boxEl = document.getElementById(boxId);
+        if (boxEl) {
+          if (chip.classList.contains('active')) {
+            boxEl.classList.remove('hidden');
+          } else {
+            boxEl.classList.add('hidden');
+          }
+        }
         updateReport();
       });
     });
@@ -415,11 +487,51 @@
       '水象': '水象星座今年容易為了照顧家人與情緒安全感而超支，務必先幫自己與家庭留好醫療與風險防護網。'
     };
 
+    function getActiveFocusDetails() {
+      const activeChips = Array.from(document.querySelectorAll('.focus-chip.active'));
+      let totalAnnualWan = 0;
+      const items = [];
+
+      activeChips.forEach(chip => {
+        const id = chip.dataset.id;
+        const label = chip.dataset.focus;
+        const costInput = document.getElementById('cost-' + id);
+        const wan = costInput ? Math.max(0, Number(costInput.value) || 0) : 0;
+        totalAnnualWan += wan;
+        items.push({ id, label, wan });
+      });
+
+      return { totalAnnualWan, items };
+    }
+
     function updateReport() {
       const years = Number(document.getElementById('input-target-years').value) || 10;
       const targetWan = Math.max(50, Number(document.getElementById('input-target-wan').value) || 1000);
       const currentWan = Math.max(0, Number(document.getElementById('input-current-wan').value) || 0);
-      const monthlySave = Number(document.getElementById('input-monthly-save').value) || 0;
+      const grossMonthlySave = Number(document.getElementById('input-monthly-save').value) || 0;
+
+      // 計算已勾選守護重心的「一年預估花費」與每月攤提
+      const { totalAnnualWan, items } = getActiveFocusDetails();
+      const monthlyFocusCost = Math.round((totalAnnualWan * 10000) / 12);
+      const netMonthlyInvest = grossMonthlySave - monthlyFocusCost;
+
+      const panelEl = document.getElementById('focus-budget-panel');
+      if (items.length === 0) {
+        panelEl.classList.add('hidden');
+      } else {
+        panelEl.classList.remove('hidden');
+        document.getElementById('annual-focus-summary').textContent =
+          `合計 ${totalAnnualWan.toLocaleString()} 萬元/年（約 ${monthlyFocusCost.toLocaleString()} 元/月）`;
+      }
+
+      const netInvestEl = document.getElementById('net-monthly-invest');
+      if (netMonthlyInvest >= 0) {
+        netInvestEl.textContent = `NT$ ${netMonthlyInvest.toLocaleString()} / 月`;
+        netInvestEl.className = 'font-bold text-emerald-700 text-xs';
+      } else {
+        netInvestEl.textContent = `每月透支 NT$ ${Math.abs(netMonthlyInvest).toLocaleString()}（需動用本金）`;
+        netInvestEl.className = 'font-bold text-rose-600 text-xs';
+      }
 
       document.getElementById('label-target-years').textContent = years + ' 年內';
       document.getElementById('report-title').textContent = `${selectedSign} × ${selectedTheme}`;
@@ -435,7 +547,7 @@
       for (let t = 0; t <= years; t++) {
         labels.push(t + '年');
         const factor = Math.pow(1 + monthlyRate, t * 12);
-        const val = Math.max(0, initial * factor + monthlySave * ((factor - 1) / monthlyRate));
+        const val = Math.max(0, initial * factor + netMonthlyInvest * ((factor - 1) / monthlyRate));
         seriesData.push(Math.round(val / 10000));
         targetLine.push(targetWan);
       }
@@ -450,20 +562,25 @@
       const gapBadge = document.getElementById('gap-badge');
       const actionAdvice = document.getElementById('action-advice');
 
-      if (gapWan <= 0) {
+      if (netMonthlyInvest < 0 && initial === 0) {
+        gapBadge.textContent = '⚠️ 年度預算超出每月結餘';
+        gapBadge.className = 'text-xs px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/30 font-medium';
+        actionAdvice.textContent = `💡 座標校準建議：你勾選的年度守護花費（合計 ${totalAnnualWan} 萬/年，約 ${monthlyFocusCost.toLocaleString()} 元/月）已超過目前每月可存金額，建議先調整預算分配或檢視保單結構，避免現金流吃緊。`;
+      } else if (gapWan <= 0) {
         gapBadge.textContent = '✨ 節奏穩健，可如期達標';
         gapBadge.className = 'text-xs px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-medium';
-        actionAdvice.textContent = `💡 座標校準建議：照目前步調 ${years} 年後預估可達 ${finalWan.toLocaleString()} 萬，已超越你的目標！接下來重點在於「守成與風險隔離」，避免突發醫療或意外侵蝕已累積的成果。`;
+        actionAdvice.textContent = `💡 座標校準建議：扣除每年 ${totalAnnualWan} 萬的守護花費後，每月仍有 ${netMonthlyInvest.toLocaleString()} 元可投入退休，${years} 年後預估可達 ${finalWan.toLocaleString()} 萬，已超越目標！重點在於守成與風險隔離。`;
       } else {
         gapBadge.textContent = `距離目標尚差約 ${gapWan.toLocaleString()} 萬`;
         gapBadge.className = 'text-xs px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 font-medium';
-        actionAdvice.textContent = `💡 座標校準建議：照目前步調 ${years} 年後約可累積 ${finalWan.toLocaleString()} 萬，距離 ${targetWan.toLocaleString()} 萬還差約 ${gapWan.toLocaleString()} 萬。透過調整配置效率或檢視保單與現金流漏洞，有機會把這段距離補齊。`;
+        actionAdvice.textContent = `💡 座標校準建議：扣除每年 ${totalAnnualWan} 萬的守護預算後，實際每月淨投入約 ${netMonthlyInvest.toLocaleString()} 元，${years} 年後約可累積 ${finalWan.toLocaleString()} 萬，距離 ${targetWan.toLocaleString()} 萬還差約 ${gapWan.toLocaleString()} 萬。透過優化資產配置與保單現金流，有機會把這段距離補齊。`;
       }
 
-      const activeFocus = Array.from(document.querySelectorAll('.focus-chip.active')).map(c => c.dataset.focus);
-      const focusText = activeFocus.length > 0 ? activeFocus.join('、') : '家庭整體保障';
+      const focusDetailText = items.length > 0
+        ? items.map(i => `${i.label}（${i.wan}萬/年）`).join('、')
+        : '家庭整體保障';
       document.getElementById('zodiac-advice').textContent =
-        `${elementHints[selectedElement]} 搭配你今年最在意的「${focusText}」，建議先將這幾項支出列為年度優先防護專款，再把剩餘現金流投入退休座標。`;
+        `${elementHints[selectedElement]} 你今年編列了「${focusDetailText}」共 ${totalAnnualWan} 萬/年的守護預算，先把這筆年度專款獨立出來，才不會在臨時要用錢時動用到長期退休本金。`;
 
       miniChart.data.labels = labels;
       miniChart.data.datasets[0].data = seriesData;
@@ -471,7 +588,7 @@
       miniChart.update();
     }
 
-    // 表單送出處理（整理收集到的客戶輪廓摘要）
+    // 表單送出處理（整理收集到的客戶輪廓與年度預算摘要）
     document.getElementById('lead-form').addEventListener('submit', function(e) {
       e.preventDefault();
       const name = document.getElementById('lead-name').value.trim();
@@ -480,8 +597,14 @@
       const years = document.getElementById('input-target-years').value;
       const targetWan = document.getElementById('input-target-wan').value;
       const currentWan = document.getElementById('input-current-wan').value;
-      const monthlySave = document.getElementById('input-monthly-save').value;
-      const activeFocus = Array.from(document.querySelectorAll('.focus-chip.active')).map(c => c.dataset.focus).join('、') || '未勾選';
+      const grossMonthlySave = Number(document.getElementById('input-monthly-save').value) || 0;
+      const { totalAnnualWan, items } = getActiveFocusDetails();
+      const monthlyFocusCost = Math.round((totalAnnualWan * 10000) / 12);
+      const netMonthlyInvest = grossMonthlySave - monthlyFocusCost;
+
+      const focusSummary = items.length > 0
+        ? items.map(i => `${i.label} ${i.wan}萬/年`).join('、')
+        : '未勾選';
 
       const summaryText =
         `【客戶流年財務健檢建檔】
@@ -492,9 +615,11 @@
 ` +
         `• 退休目標：${years} 年內達成 ${targetWan} 萬元
 ` +
-        `• 目前底牌：自備 ${currentWan} 萬元｜月存約 ${Number(monthlySave).toLocaleString()} 元（偏好報酬率 ~${selectedRate}%）
+        `• 目前底牌：自備 ${currentWan} 萬元｜稅前/日常月存 ${grossMonthlySave.toLocaleString()} 元（偏好報酬率 ~${selectedRate}%）
 ` +
-        `• 家庭守護重心：${activeFocus}
+        `• 年度守護預算：${focusSummary}（合計 ${totalAnnualWan} 萬/年，攤提約 ${monthlyFocusCost.toLocaleString()} 元/月）
+` +
+        `• 扣除年度花費後淨月投：${netMonthlyInvest.toLocaleString()} 元/月
 ` +
         `• 備註問題：${note}`;
 
@@ -502,8 +627,8 @@
       document.getElementById('submit-success').classList.remove('hidden');
     });
 
-    ['input-target-years', 'input-target-wan', 'input-current-wan', 'input-monthly-save'].forEach(id => {
-      document.getElementById(id).addEventListener('input', updateReport);
+    document.querySelectorAll('input').forEach(el => {
+      el.addEventListener('input', updateReport);
     });
 
     updateReport();
