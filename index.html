@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>退休減壓自備試算器｜半退休 (Coast FIRE) 資產模擬</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #cbd5e1;
+      border-radius: 5px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #0f766e;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.4);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-12">
+
+  <!-- 頂部標題區 -->
+  <header class="bg-gradient-to-r from-teal-800 to-emerald-700 text-white py-6 px-4 shadow-md">
+    <div class="max-w-3xl mx-auto">
+      <h1 class="text-xl sm:text-2xl font-bold tracking-wide">1,000萬轉職減壓資產模擬</h1>
+      <p class="text-teal-100 text-xs sm:text-sm mt-1">調整年化報酬率與每月補貼提領金額，觀察本金變化</p>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 mt-6 space-y-6">
+
+    <!-- 關鍵數據摘要卡片 -->
+    <section class="grid grid-cols-3 gap-3 sm:gap-4">
+      <div class="bg-white p-3.5 sm:p-4 rounded-xl shadow-sm border border-slate-100">
+        <div class="text-xs text-slate-500 font-medium">起始現金</div>
+        <div id="card-initial" class="text-sm sm:text-lg font-bold text-slate-800 mt-1">NT$ 10,000,000</div>
+      </div>
+      <div class="bg-white p-3.5 sm:p-4 rounded-xl shadow-sm border border-slate-100">
+        <div class="text-xs text-slate-500 font-medium">年化報酬率</div>
+        <div id="card-rate" class="text-sm sm:text-lg font-bold text-slate-800 mt-1">5.0%</div>
+      </div>
+      <div class="bg-white p-3.5 sm:p-4 rounded-xl shadow-sm border border-slate-100">
+        <div class="text-xs text-slate-500 font-medium">期滿剩餘資產</div>
+        <div id="card-final" class="text-sm sm:text-lg font-bold text-emerald-600 mt-1">NT$ 12,650,000</div>
+      </div>
+    </section>
+
+    <!-- 互動折線圖區 -->
+    <section class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-100">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base sm:text-lg font-bold text-slate-800">資產趨勢模擬</h2>
+        <span id="status-badge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-medium">本金持續成長</span>
+      </div>
+      <div class="relative h-64 sm:h-72 w-full">
+        <canvas id="wealthChart"></canvas>
+      </div>
+      <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">
+        *模擬假設每月固定從資產中提領補貼家用，並按月複利計算剩餘本金報酬。
+      </p>
+    </section>
+
+    <!-- 調整參數滑桿區 -->
+    <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-5">
+      <h2 class="text-base sm:text-lg font-bold text-slate-800 border-b border-slate-100 pb-2">調整轉職財務參數</h2>
+
+      <!-- 起始現金部位 -->
+      <div>
+        <div class="flex justify-between text-sm mb-2">
+          <span class="font-medium text-slate-700">起始現金部位</span>
+          <span id="label-initial" class="font-bold text-teal-700">1,000 萬</span>
+        </div>
+        <input type="range" id="input-initial" min="5000000" max="20000000" step="500000" value="10000000" />
+        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+          <span>500 萬</span>
+          <span>2,000 萬</span>
+        </div>
+      </div>
+
+      <!-- 每月需提領補貼家用 -->
+      <div>
+        <div class="flex justify-between text-sm mb-2">
+          <span class="font-medium text-slate-700">每月需提領補貼家用</span>
+          <span id="label-withdraw" class="font-bold text-teal-700">NT$ 35,000</span>
+        </div>
+        <input type="range" id="input-withdraw" min="0" max="100000" step="5000" value="35000" />
+        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+          <span>NT$ 0</span>
+          <span>NT$ 100,000</span>
+        </div>
+      </div>
+
+      <!-- 預期年化報酬率 -->
+      <div>
+        <div class="flex justify-between text-sm mb-2">
+          <span class="font-medium text-slate-700">預期年化報酬率 (%)</span>
+          <span id="label-rate" class="font-bold text-teal-700">5.0%</span>
+        </div>
+        <input type="range" id="input-rate" min="1" max="10" step="0.5" value="5" />
+        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+          <span>1.0%</span>
+          <span>10.0%</span>
+        </div>
+      </div>
+
+      <!-- 模擬年數 -->
+      <div>
+        <div class="flex justify-between text-sm mb-2">
+          <span class="font-medium text-slate-700">模擬年數</span>
+          <span id="label-years" class="font-bold text-teal-700">15 年</span>
+        </div>
+        <input type="range" id="input-years" min="5" max="30" step="1" value="15" />
+        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+          <span>5 年</span>
+          <span>30 年</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const inputInitial = document.getElementById('input-initial');
+    const inputWithdraw = document.getElementById('input-withdraw');
+    const inputRate = document.getElementById('input-rate');
+    const inputYears = document.getElementById('input-years');
+
+    const labelInitial = document.getElementById('label-initial');
+    const labelWithdraw = document.getElementById('label-withdraw');
+    const labelRate = document.getElementById('label-rate');
+    const labelYears = document.getElementById('label-years');
+
+    const cardInitial = document.getElementById('card-initial');
+    const cardRate = document.getElementById('card-rate');
+    const cardFinal = document.getElementById('card-final');
+    const statusBadge = document.getElementById('status-badge');
+
+    function formatCurrency(num) {
+      return 'NT$ ' + Math.round(num).toLocaleString('en-US');
+    }
+
+    const ctx = document.getElementById('wealthChart').getContext('2d');
+    const gradient = ctx.createLinearGradient(0, 0, 0, 280);
+    gradient.addColorStop(0, 'rgba(13, 148, 136, 0.35)');
+    gradient.addColorStop(1, 'rgba(13, 148, 136, 0.02)');
+
+    const wealthChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [
+          {
+            label: '剩餘資產價值',
+            data: [],
+            borderColor: '#0f766e',
+            backgroundColor: gradient,
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.3,
+            pointRadius: 2,
+            pointHoverRadius: 5
+          },
+          {
+            label: '原始本金基準線',
+            data: [],
+            borderColor: '#94a3b8',
+            borderWidth: 1.5,
+            borderDash: [5, 5],
+            fill: false,
+            pointRadius: 0
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          mode: 'index',
+          intersect: false
+        },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: {
+              boxWidth: 12,
+              font: { size: 12 }
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return context.dataset.label + ': ' + formatCurrency(context.parsed.y);
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { font: { size: 11 } }
+          },
+          y: {
+            beginAtZero: false,
+            ticks: {
+              font: { size: 11 },
+              callback: function(value) {
+                return (value / 10000).toLocaleString() + '萬';
+              }
+            }
+          }
+        }
+      }
+    });
+
+    function updateSimulation() {
+      const initial = Number(inputInitial.value);
+      const withdraw = Number(inputWithdraw.value);
+      const rate = Number(inputRate.value);
+      const years = Number(inputYears.value);
+
+      labelInitial.textContent = (initial / 10000).toLocaleString() + ' 萬';
+      labelWithdraw.textContent = formatCurrency(withdraw);
+      labelRate.textContent = rate.toFixed(1) + '%';
+      labelYears.textContent = years + ' 年';
+
+      cardInitial.textContent = formatCurrency(initial);
+      cardRate.textContent = rate.toFixed(1) + '%';
+
+      const labels = [];
+      const fundSeries = [];
+      const baselineSeries = [];
+      const monthlyRate = rate / 100 / 12;
+
+      for (let t = 0; t <= years; t++) {
+        labels.push(t + '年');
+        let balance = 0;
+        if (monthlyRate > 0) {
+          const factor = Math.pow(1 + monthlyRate, t * 12);
+          balance = Math.max(0, initial * factor - withdraw * ((factor - 1) / monthlyRate));
+        } else {
+          balance = Math.max(0, initial - withdraw * 12 * t);
+        }
+        fundSeries.push(Math.round(balance));
+        baselineSeries.push(initial);
+      }
+
+      const finalBalance = fundSeries[fundSeries.length - 1];
+      cardFinal.textContent = formatCurrency(finalBalance);
+
+      if (finalBalance >= initial) {
+        cardFinal.className = 'text-sm sm:text-lg font-bold text-emerald-600 mt-1';
+        statusBadge.textContent = '本金持續成長';
+        statusBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-medium';
+      } else if (finalBalance > 0) {
+        cardFinal.className = 'text-sm sm:text-lg font-bold text-amber-600 mt-1';
+        statusBadge.textContent = '溫和消耗本金';
+        statusBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 font-medium';
+      } else {
+        cardFinal.className = 'text-sm sm:text-lg font-bold text-rose-600 mt-1';
+        statusBadge.textContent = '資產提前耗盡';
+        statusBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 font-medium';
+      }
+
+      wealthChart.data.labels = labels;
+      wealthChart.data.datasets[0].data = fundSeries;
+      wealthChart.data.datasets[1].data = baselineSeries;
+      wealthChart.update();
+    }
+
+    [inputInitial, inputWithdraw, inputRate, inputYears].forEach(el => {
+      el.addEventListener('input', updateSimulation);
+    });
+
+    updateSimulation();
+  </script>
+</body>
+</html>
