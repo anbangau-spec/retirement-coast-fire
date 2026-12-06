@@ -3,15 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>退休減壓自備試算器｜半退休 (Coast FIRE) 資產與家庭現金流模擬</title>
+  <title>流年財富節奏與退休座標健檢｜專屬財務能量導航</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
     body {
       font-family: 'Noto Sans TC', sans-serif;
-      background-color: #f8fafc;
+      background-color: #f6f5f9;
       color: #1e293b;
+    }
+    .zodiac-btn.active {
+      background-color: #4f46e5;
+      color: #ffffff;
+      border-color: #4f46e5;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+    }
+    .theme-card.active {
+      border-color: #4f46e5;
+      background-color: #eef2ff;
+    }
+    .focus-chip.active {
+      background-color: #4f46e5;
+      color: #ffffff;
+      border-color: #4f46e5;
     }
     input[type="range"] {
       -webkit-appearance: none;
@@ -27,277 +42,258 @@
       width: 20px;
       height: 20px;
       border-radius: 50%;
-      background: #0f766e;
+      background: #4f46e5;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.4);
-      transition: transform 0.15s ease;
-    }
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.15);
-    }
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      opacity: 1;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35);
     }
   </style>
 </head>
-<body class="min-h-screen pb-14">
+<body class="min-h-screen pb-16">
 
-  <!-- 頂部標題區 -->
-  <header class="bg-gradient-to-r from-teal-800 to-emerald-700 text-white py-6 px-4 shadow-md">
-    <div class="max-w-3xl mx-auto">
-      <h1 class="text-xl sm:text-2xl font-bold tracking-wide">退休減壓與家庭資產配置模擬器</h1>
-      <p class="text-teal-100 text-xs sm:text-sm mt-1">支援「零自備款從零累積」或「既有本金提領配置」，納入家庭撫養與旅遊規劃</p>
+  <!-- 頂部：溫和有質感的流年主題視覺 -->
+  <header class="bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900 text-white py-8 px-4 shadow-md">
+    <div class="max-w-2xl mx-auto">
+      <div class="inline-flex items-center gap-1.5 text-xs bg-white/15 px-3 py-1 rounded-full text-indigo-100 mb-3">
+        <span>✨</span>
+        <span>年度流年能量 × 退休安全邊際檢測</span>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-bold tracking-wide leading-snug">測測你今年的財富流年節奏，距離理想退休還有幾步？</h1>
+      <p class="text-indigo-200 text-xs sm:text-sm mt-2 leading-relaxed">
+        不推銷、免翻存摺。花 2 分鐘對齊你的年度星象重心與理想退休目標，看看哪裡需要先築起安全防線。
+      </p>
     </div>
   </header>
 
-  <main class="max-w-3xl mx-auto px-4 mt-6 space-y-6">
+  <main class="max-w-2xl mx-auto px-4 mt-6 space-y-6">
 
-    <!-- 關鍵數據摘要卡片 -->
-    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-100">
-        <div class="text-xs text-slate-500 font-medium">起始自備款</div>
-        <div id="card-initial" class="text-sm sm:text-base font-bold text-slate-800 mt-1">NT$ 0</div>
-      </div>
-      <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-100">
-        <div class="text-xs text-slate-500 font-medium">綜合年化報酬</div>
-        <div id="card-rate" class="text-sm sm:text-base font-bold text-teal-700 mt-1">6.85%</div>
-      </div>
-      <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-100">
-        <div id="card-flow-title" class="text-xs text-slate-500 font-medium">每月淨現金流</div>
-        <div id="card-net-flow" class="text-sm sm:text-base font-bold text-emerald-600 mt-1">+ NT$ 7,000</div>
-      </div>
-      <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-100">
-        <div class="text-xs text-slate-500 font-medium">期滿累積資產</div>
-        <div id="card-final" class="text-sm sm:text-base font-bold text-emerald-600 mt-1">NT$ 2,190,000</div>
-      </div>
-    </section>
-
-    <!-- 互動折線圖區 -->
-    <section class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-100">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-base sm:text-lg font-bold text-slate-800">資產趨勢模擬</h2>
-        <span id="status-badge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-medium">從零複利累積中</span>
-      </div>
-      <div class="relative h-64 sm:h-72 w-full">
-        <canvas id="wealthChart"></canvas>
-      </div>
-      <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">
-        *當起始自備款為 0 時，只要「每月主動收入 ＞ 家庭總支出」，每月結餘就會自動投入配置組合按月複利滾存；若收入小於支出則呈現赤字缺口。
-      </p>
-    </section>
-
-    <!-- 1. 自備款與模擬年限（支援 0 元起跳 + 手動輸入） -->
+    <!-- STEP 1：星座與年度流年主題（破冰、降低防備） -->
     <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-5">
-      <h2 class="text-base sm:text-lg font-bold text-slate-800 border-b border-slate-100 pb-2">1. 自備款與模擬期間</h2>
+      <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+        <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center">1</span>
+        <h2 class="text-base sm:text-lg font-bold text-slate-800">你的星座與今年最有感的流年狀態</h2>
+      </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <!-- 12 星座快選 -->
+      <div>
+        <label class="block text-xs font-medium text-slate-500 mb-2">選擇你的太陽或上升星座（對應流年財帛宮趨勢）</label>
+        <div class="grid grid-cols-4 sm:grid-cols-6 gap-2" id="zodiac-grid">
+          <button type="button" class="zodiac-btn active text-xs py-2 px-1 border border-slate-200 rounded-xl font-medium transition" data-sign="牡羊座" data-element="火象">♈ 牡羊座</button>
+          <button type="button" class="zodiac-btn text-xs py-2 px-1 border border-slate-200 rounded-xl font-medium transition" data-sign="金牛座" data-element="土象">♉ 金牛座</button>
+          <button type="button" class="zodiac-btn text-xs py-2 px-1 border border-slate-200 rounded-xl font-medium transition" data-sign="雙子座" data-element="風象">♊ 雙子座</button>
+          <button type="button" class="zodiac-btn text-xs py-2 px-1 border border-slate-200 rounded-xl font-medium transition" data-sign="巨蟹座" data-element="水象">♋ 巨蟹座</button>
+          <button type="button" class="zodiac-btn text-xs py-2 px-1 border border-slate-200 rounded-xl font-medium transition" data-sign="獅子座" data-element="火象">♌ 獅子座</button>
+          <button type="button" class="zodiac-btn text-xs py-2 px-1 border border-slate-200 rounded-xl font-medium transition" data-sign="處女座" data-element="土象">♍ 處女座</button>
+          <button type="button" class="zodiac-btn text-xs py-2 px-1 border border-slate-200 rounded-xl font-medium transition" data-sign="天秤座" data-element="風象">♎ 天秤座</button>
+          <button type="button" class="zodiac-btn text-xs py-2 px-1 border border-slate-200 rounded-xl font-medium transition" data-sign="天蠍座" data-element="水象">♏ 天蠍座</button>
+          <button type="button" class="zodiac-btn text-xs py-2 px-1 border border-slate-200 rounded-xl font-medium transition" data-sign="射手座" data-element="火象">♐ 射手座</button>
+          <button type="button" class="zodiac-btn text-xs py-2 px-1 border border-slate-200 rounded-xl font-medium transition" data-sign="摩羯座" data-element="土象">♑ 摩羯座</button>
+          <button type="button" class="zodiac-btn text-xs py-2 px-1 border border-slate-200 rounded-xl font-medium transition" data-sign="水瓶座" data-element="風象">♒ 水瓶座</button>
+          <button type="button" class="zodiac-btn text-xs py-2 px-1 border border-slate-200 rounded-xl font-medium transition" data-sign="雙魚座" data-element="水象">♓ 雙魚座</button>
+        </div>
+      </div>
+
+      <!-- 今年最想調整的節奏 -->
+      <div>
+        <label class="block text-xs font-medium text-slate-500 mb-2">直覺挑選一個你今年最想實現的狀態</label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="theme-grid">
+          <div class="theme-card active cursor-pointer p-3 border border-slate-200 rounded-xl transition" data-theme="減壓轉型期">
+            <div class="text-sm font-bold text-slate-800">🌿 想放慢腳步、減壓轉型</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">希望工作不要這麼緊繃，保留更多生活與自由時間</div>
+          </div>
+          <div class="theme-card cursor-pointer p-3 border border-slate-200 rounded-xl transition" data-theme="責任守護期">
+            <div class="text-sm font-bold text-slate-800">🏡 家庭責任變重、求穩守成</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">父母、小孩或房貸開銷增加，怕突發狀況打亂節奏</div>
+          </div>
+          <div class="theme-card cursor-pointer p-3 border border-slate-200 rounded-xl transition" data-theme="財富衝刺期">
+            <div class="text-sm font-bold text-slate-800">🚀 想加速累積第一桶金／退休金</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">趁還有體力與收入，把現金流與投資效率拉高</div>
+          </div>
+          <div class="theme-card cursor-pointer p-3 border border-slate-200 rounded-xl transition" data-theme="享樂平衡期">
+            <div class="text-sm font-bold text-slate-800">✈️ 顧好未來，也想好好享受當下</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">不想當苦行僧，希望每年都有旅遊與生活品質預算</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2：理想退休座標（多久內退休 + 目標金額） -->
+    <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-5">
+      <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+        <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center">2</span>
+        <h2 class="text-base sm:text-lg font-bold text-slate-800">設定你的理想退休／半退休座標</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <!-- 預計幾年內退休 -->
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1.5">起始自備款（單位：萬元，無自備請填 0）</label>
+          <div class="flex justify-between text-sm mb-1.5">
+            <label class="font-medium text-slate-700">希望多久內達到理想狀態？</label>
+            <span id="label-target-years" class="font-bold text-indigo-600">10 年內</span>
+          </div>
+          <input type="range" id="input-target-years" min="1" max="30" step="1" value="10" class="mt-2" />
+          <div class="flex justify-between text-[11px] text-slate-400 mt-1.5">
+            <span>1 年</span>
+            <span>15 年</span>
+            <span>30 年</span>
+          </div>
+        </div>
+
+        <!-- 目標金額 -->
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">心目中安心的目標金額（萬元）</label>
           <div class="flex items-center gap-2">
-            <input type="number" id="input-initial-wan" value="0" min="0" step="10"
-              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-right font-bold text-teal-800 focus:outline-none focus:border-teal-600" />
+            <input type="number" id="input-target-wan" value="1200" min="100" step="50"
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-right font-bold text-indigo-700 focus:outline-none focus:border-indigo-500" />
             <span class="text-sm font-medium text-slate-600 shrink-0">萬元</span>
           </div>
           <div class="flex flex-wrap gap-1.5 mt-2">
-            <button type="button" onclick="setInitial(0)" class="text-xs px-2.5 py-1 bg-teal-50 border border-teal-200 hover:bg-teal-100 text-teal-800 font-medium rounded-md">0萬 (無自備)</button>
-            <button type="button" onclick="setInitial(200)" class="text-xs px-2.5 py-1 bg-slate-100 hover:bg-teal-50 text-slate-700 rounded-md">200萬</button>
-            <button type="button" onclick="setInitial(500)" class="text-xs px-2.5 py-1 bg-slate-100 hover:bg-teal-50 text-slate-700 rounded-md">500萬</button>
-            <button type="button" onclick="setInitial(1000)" class="text-xs px-2.5 py-1 bg-slate-100 hover:bg-teal-50 text-slate-700 rounded-md">1,000萬</button>
-            <button type="button" onclick="setInitial(2500)" class="text-xs px-2.5 py-1 bg-slate-100 hover:bg-teal-50 text-slate-700 rounded-md">2,500萬</button>
-          </div>
-        </div>
-
-        <div>
-          <div class="flex justify-between text-sm mb-1.5">
-            <label class="font-medium text-slate-700">模擬年數</label>
-            <span id="label-years" class="font-bold text-teal-700">15 年</span>
-          </div>
-          <input type="range" id="input-years" min="1" max="40" step="1" value="15" class="mt-2.5" />
-          <div class="flex justify-between text-[11px] text-slate-400 mt-1.5">
-            <span>1 年</span>
-            <span>20 年</span>
-            <span>40 年</span>
+            <button type="button" onclick="setTargetWan(600)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-indigo-50 text-slate-700 rounded-md">600萬</button>
+            <button type="button" onclick="setTargetWan(1000)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-indigo-50 text-slate-700 rounded-md">1,000萬</button>
+            <button type="button" onclick="setTargetWan(1500)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-indigo-50 text-slate-700 rounded-md">1,500萬</button>
+            <button type="button" onclick="setTargetWan(2500)" class="text-xs px-2 py-1 bg-slate-100 hover:bg-indigo-50 text-slate-700 rounded-md">2,500萬</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. 多重資產配置與報酬率（可自由調整比例與年化報酬，上限無限制） -->
-    <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-        <h2 class="text-base sm:text-lg font-bold text-slate-800">2. 多元財務配置與年化報酬</h2>
-        <div class="text-xs font-medium">
-          配置比例合計：<span id="alloc-sum" class="font-bold text-teal-700">100%</span>
-          <span id="alloc-warning" class="text-rose-600 ml-1 hidden">(建議調整為 100%)</span>
+    <!-- STEP 3：無壓力現況盤點（收集輪廓、不逼精算） -->
+    <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center">3</span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-800">目前能量底牌（抓個大概即可）</h2>
         </div>
+        <span class="text-[11px] text-slate-400">可隨時微調</span>
       </div>
-      <p class="text-xs text-slate-500">無論是既有本金或每月結餘存下的資金，皆依下列比例分配並按各自預期年化報酬率（無 10% 上限）複利計算。</p>
 
-      <div class="space-y-3">
-        <!-- 資產 A -->
-        <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-xl">
-          <div class="col-span-12 sm:col-span-4">
-            <input type="text" id="asset1-name" value="穩健固定收益 / 債券" class="w-full text-sm font-medium bg-white border border-slate-200 rounded-lg px-2.5 py-1.5" />
-          </div>
-          <div class="col-span-6 sm:col-span-4">
-            <div class="text-[11px] text-slate-500 mb-0.5">配置比例 (%)</div>
-            <div class="flex items-center gap-1">
-              <input type="number" id="asset1-pct" value="50" min="0" max="100" step="5" class="w-full text-sm font-bold text-right bg-white border border-slate-200 rounded-lg px-2 py-1" />
-              <span class="text-xs text-slate-500">%</span>
-            </div>
-          </div>
-          <div class="col-span-6 sm:col-span-4">
-            <div class="text-[11px] text-slate-500 mb-0.5">預期年化報酬 (%)</div>
-            <div class="flex items-center gap-1">
-              <input type="number" id="asset1-rate" value="4.5" min="-50" max="100" step="0.5" class="w-full text-sm font-bold text-right text-teal-700 bg-white border border-slate-200 rounded-lg px-2 py-1" />
-              <span class="text-xs text-slate-500">%</span>
-            </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- 目前已準備好的資金 -->
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">目前已累積的退休／投資自備金（萬元）</label>
+          <div class="flex items-center gap-2">
+            <input type="number" id="input-current-wan" value="150" min="0" step="10"
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-right font-bold text-slate-800 focus:outline-none focus:border-indigo-500" />
+            <span class="text-xs text-slate-500 shrink-0">萬元 (無請填0)</span>
           </div>
         </div>
 
-        <!-- 資產 B -->
-        <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-xl">
-          <div class="col-span-12 sm:col-span-4">
-            <input type="text" id="asset2-name" value="高股息 / 指數型 ETF" class="w-full text-sm font-medium bg-white border border-slate-200 rounded-lg px-2.5 py-1.5" />
-          </div>
-          <div class="col-span-6 sm:col-span-4">
-            <div class="text-[11px] text-slate-500 mb-0.5">配置比例 (%)</div>
-            <div class="flex items-center gap-1">
-              <input type="number" id="asset2-pct" value="35" min="0" max="100" step="5" class="w-full text-sm font-bold text-right bg-white border border-slate-200 rounded-lg px-2 py-1" />
-              <span class="text-xs text-slate-500">%</span>
-            </div>
-          </div>
-          <div class="col-span-6 sm:col-span-4">
-            <div class="text-[11px] text-slate-500 mb-0.5">預期年化報酬 (%)</div>
-            <div class="flex items-center gap-1">
-              <input type="number" id="asset2-rate" value="8.0" min="-50" max="100" step="0.5" class="w-full text-sm font-bold text-right text-teal-700 bg-white border border-slate-200 rounded-lg px-2 py-1" />
-              <span class="text-xs text-slate-500">%</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 資產 C -->
-        <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-xl">
-          <div class="col-span-12 sm:col-span-4">
-            <input type="text" id="asset3-name" value="成長型股票 / 槓桿部位" class="w-full text-sm font-medium bg-white border border-slate-200 rounded-lg px-2.5 py-1.5" />
-          </div>
-          <div class="col-span-6 sm:col-span-4">
-            <div class="text-[11px] text-slate-500 mb-0.5">配置比例 (%)</div>
-            <div class="flex items-center gap-1">
-              <input type="number" id="asset3-pct" value="15" min="0" max="100" step="5" class="w-full text-sm font-bold text-right bg-white border border-slate-200 rounded-lg px-2 py-1" />
-              <span class="text-xs text-slate-500">%</span>
-            </div>
-          </div>
-          <div class="col-span-6 sm:col-span-4">
-            <div class="text-[11px] text-slate-500 mb-0.5">預期年化報酬 (%)</div>
-            <div class="flex items-center gap-1">
-              <input type="number" id="asset3-rate" value="12.0" min="-50" max="100" step="0.5" class="w-full text-sm font-bold text-right text-teal-700 bg-white border border-slate-200 rounded-lg px-2 py-1" />
-              <span class="text-xs text-slate-500">%</span>
-            </div>
+        <!-- 每月大約可存下多少 -->
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">扣掉生活費後，每月大約能存下多少？（元）</label>
+          <div class="flex items-center gap-2">
+            <input type="number" id="input-monthly-save" value="25000" step="2000"
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-right font-bold text-slate-800 focus:outline-none focus:border-indigo-500" />
+            <span class="text-xs text-slate-500 shrink-0">元/月</span>
           </div>
         </div>
       </div>
 
-      <div class="flex justify-between items-center bg-teal-50/70 px-4 py-2.5 rounded-xl text-sm">
-        <span class="text-slate-700 font-medium">加權平均年化報酬率</span>
-        <span id="weighted-rate-display" class="font-bold text-teal-800 text-base">6.85%</span>
+      <!-- 理財偏好區間 -->
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-2">你習慣的資金配置節奏（影響推估報酬率）</label>
+        <div class="grid grid-cols-3 gap-2" id="style-grid">
+          <button type="button" class="style-btn text-xs py-2.5 px-2 border border-slate-200 rounded-xl text-center transition" data-rate="3.5">
+            <div class="font-bold text-slate-800">🛡️ 保守領息型</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">定存/儲蓄險/債券 (~3.5%)</div>
+          </button>
+          <button type="button" class="style-btn active bg-indigo-50 border-indigo-500 text-xs py-2.5 px-2 border rounded-xl text-center transition" data-rate="6.5">
+            <div class="font-bold text-indigo-900">⚖️ 穩健配置型</div>
+            <div class="text-[10px] text-indigo-700 mt-0.5">股債平衡/ETF (~6.5%)</div>
+          </button>
+          <button type="button" class="style-btn text-xs py-2.5 px-2 border border-slate-200 rounded-xl text-center transition" data-rate="9.5">
+            <div class="font-bold text-slate-800">📈 積極成長型</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">市值型/成長股 (~9.5%)</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 生活守護重心（多選標籤，不逼問金額） -->
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-2">今年需要特別留預算守護的重心（可複選）</label>
+        <div class="flex flex-wrap gap-2" id="focus-chips">
+          <button type="button" class="focus-chip active text-xs px-3 py-1.5 border border-slate-200 rounded-full transition" data-focus="父母雙親健康與孝親">👴👵 父母雙親健康</button>
+          <button type="button" class="focus-chip text-xs px-3 py-1.5 border border-slate-200 rounded-full transition" data-focus="小孩教育與成長基金">👶 小孩教育撫養</button>
+          <button type="button" class="focus-chip text-xs px-3 py-1.5 border border-slate-200 rounded-full transition" data-focus="毛孩醫療與照護">🐾 毛孩照護</button>
+          <button type="button" class="focus-chip active text-xs px-3 py-1.5 border border-slate-200 rounded-full transition" data-focus="年度國內外旅遊規劃">✈️ 年度旅遊規劃</button>
+          <button type="button" class="focus-chip text-xs px-3 py-1.5 border border-slate-200 rounded-full transition" data-focus="房貸車貸與家庭防護網">🏠 房貸與醫療防護網</button>
+        </div>
       </div>
     </section>
 
-    <!-- 3. 家庭每月收支明細（父母、小孩、寵物、旅遊規劃與生活開銷） -->
-    <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-        <h2 class="text-base sm:text-lg font-bold text-slate-800">3. 家庭每月收支與生活規劃明細</h2>
-        <span class="text-xs text-slate-500">單位：新台幣 (元/月)</span>
-      </div>
-
-      <!-- 主動月收入 -->
-      <div class="bg-emerald-50/60 p-3.5 rounded-xl border border-emerald-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <!-- STEP 4：即時流年財務健檢結果卡 + 預約／留資入口 -->
+    <section class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-5 sm:p-6 rounded-2xl shadow-lg space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
         <div>
-          <label class="text-sm font-bold text-emerald-900">每月主動總收入（工作薪資 / 副業）</label>
-          <p class="text-[11px] text-emerald-700">若無自備款，需靠主動收入大於支出來累積資產</p>
+          <span class="text-[11px] text-indigo-300 uppercase tracking-wider">你的流年財富診斷報告</span>
+          <h2 id="report-title" class="text-lg sm:text-xl font-bold mt-0.5">♈ 牡羊座 × 減壓轉型期</h2>
         </div>
-        <div class="flex items-center gap-1.5 sm:w-44">
-          <span class="text-xs text-slate-500">NT$</span>
-          <input type="number" id="inc-salary" value="100000" min="0" step="1000"
-            class="w-full px-3 py-1.5 border border-emerald-300 rounded-lg text-right font-bold text-emerald-800 bg-white" />
+        <span id="gap-badge" class="text-xs px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 font-medium">
+          距離目標尚有缺口
+        </span>
+      </div>
+
+      <!-- 關鍵數字對照 -->
+      <div class="grid grid-cols-3 gap-2.5 text-center">
+        <div class="bg-white/10 p-3 rounded-xl">
+          <div class="text-[11px] text-indigo-200">設定退休目標</div>
+          <div id="res-target" class="text-sm sm:text-base font-bold text-white mt-1">1,200 萬</div>
+        </div>
+        <div class="bg-white/10 p-3 rounded-xl">
+          <div id="res-years-label" class="text-[11px] text-indigo-200">10 年後預估累積</div>
+          <div id="res-projected" class="text-sm sm:text-base font-bold text-emerald-300 mt-1">706 萬</div>
+        </div>
+        <div class="bg-white/10 p-3 rounded-xl">
+          <div class="text-[11px] text-indigo-200">目標達成率</div>
+          <div id="res-ratio" class="text-sm sm:text-base font-bold text-amber-300 mt-1">59%</div>
         </div>
       </div>
 
-      <!-- 家庭各項每月支出 -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-        <div class="p-3 border border-slate-200 rounded-xl">
-          <label class="block text-xs font-medium text-slate-600 mb-1">夫妻 / 個人基本生活與房貸車貸</label>
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs text-slate-400">NT$</span>
-            <input type="number" id="exp-personal" value="35000" min="0" step="1000"
-              class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-right font-bold text-slate-800" />
-          </div>
-        </div>
-
-        <div class="p-3 border border-slate-200 rounded-xl">
-          <label class="block text-xs font-medium text-slate-600 mb-1">父母雙親孝親 / 醫療長照預備</label>
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs text-slate-400">NT$</span>
-            <input type="number" id="exp-parents" value="15000" min="0" step="1000"
-              class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-right font-bold text-slate-800" />
-          </div>
-        </div>
-
-        <div class="p-3 border border-slate-200 rounded-xl">
-          <label class="block text-xs font-medium text-slate-600 mb-1">小孩撫養 / 學費才藝 / 教育金</label>
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs text-slate-400">NT$</span>
-            <input type="number" id="exp-kids" value="25000" min="0" step="1000"
-              class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-right font-bold text-slate-800" />
-          </div>
-        </div>
-
-        <div class="p-3 border border-slate-200 rounded-xl">
-          <label class="block text-xs font-medium text-slate-600 mb-1">寵物飼料 / 美容 / 醫療照護</label>
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs text-slate-400">NT$</span>
-            <input type="number" id="exp-pets" value="5000" min="0" step="500"
-              class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-right font-bold text-slate-800" />
-          </div>
-        </div>
-
-        <div class="p-3 border border-teal-200 bg-teal-50/30 rounded-xl">
-          <div class="flex justify-between items-center mb-1">
-            <label class="block text-xs font-medium text-teal-900">旅遊規劃（國內外渡假按月攤提）</label>
-            <span id="travel-annual-hint" class="text-[11px] text-teal-700 font-medium">約 9.6 萬/年</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs text-slate-400">NT$</span>
-            <input type="number" id="exp-travel" value="8000" min="0" step="1000"
-              class="w-full px-2.5 py-1.5 border border-teal-200 bg-white rounded-lg text-right font-bold text-teal-900" />
-          </div>
-        </div>
-
-        <div class="p-3 border border-slate-200 rounded-xl">
-          <label class="block text-xs font-medium text-slate-600 mb-1">其他年度攤提（保險費、稅金、緊急預備）</label>
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs text-slate-400">NT$</span>
-            <input type="number" id="exp-other" value="5000" min="0" step="1000"
-              class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-right font-bold text-slate-800" />
-          </div>
-        </div>
+      <!-- 迷你趨勢圖 -->
+      <div class="bg-white/5 p-3 rounded-xl h-44">
+        <canvas id="miniChart"></canvas>
       </div>
 
-      <!-- 收支結算摘要列 -->
-      <div class="bg-slate-100 p-4 rounded-xl space-y-1.5 text-sm">
-        <div class="flex justify-between text-slate-600">
-          <span>每月主動總收入</span>
-          <span id="total-income-display" class="font-bold text-emerald-700">NT$ 100,000</span>
+      <!-- 流年專屬提醒文案 -->
+      <div class="bg-white/10 p-4 rounded-xl space-y-2 text-xs sm:text-sm leading-relaxed text-indigo-100">
+        <div class="font-bold text-white flex items-center gap-1.5">
+          <span>🔮</span>
+          <span>流年財富與風險盲點提醒：</span>
         </div>
-        <div class="flex justify-between text-slate-600">
-          <span>減：每月家庭總支出合計</span>
-          <span id="total-expense-display" class="font-bold text-slate-800">- NT$ 93,000</span>
-        </div>
-        <div class="border-t border-slate-200 pt-1.5 flex justify-between items-center">
-          <span id="net-flow-label" class="font-bold text-slate-800">每月可投入投資結餘</span>
-          <span id="net-flow-display" class="font-bold text-base text-emerald-600">+ NT$ 7,000</span>
+        <p id="zodiac-advice">
+          火象星座今年行動力強，容易因為「想趕快換跑道或犒賞自己」而出現計畫外開銷。建議先把「父母雙親健康、年度旅遊規劃」的專款獨立出來，避免動用到長期退休本金。
+        </p>
+        <p id="action-advice" class="text-amber-200 font-medium pt-1">
+          💡 座標校準建議：照目前節奏 10 年後約可累積 706 萬，距離 1,200 萬目標還差約 494 萬。若能透過資產工具優化報酬率或調整每月提撥，可大幅縮短達標時間。
+        </p>
+      </div>
+
+      <!-- 軟性轉換：收集名單與一對一顧問連結 -->
+      <div class="bg-white text-slate-800 p-4 sm:p-5 rounded-xl space-y-3">
+        <div class="font-bold text-sm sm:text-base text-slate-900">想領取「完整流年財務防線配置建議」嗎？</div>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          留下你的稱呼與 LINE ID（或手機），我們會根據你剛填寫的星座流年與退休座標，整理一份專屬的「家庭保障缺口與現金流優化重點」傳給你（純健檢分享，絕不強迫推銷）。
+        </p>
+
+        <form id="lead-form" class="space-y-2.5 pt-1">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input type="text" id="lead-name" required placeholder="怎麼稱呼你（例如：陳小姐 / Alex）"
+              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+            <input type="text" id="lead-contact" required placeholder="LINE ID 或手機號碼"
+              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+          </div>
+          <input type="text" id="lead-note" placeholder="選填：最想問的問題（例如：保單會不會買太貴、怎麼存教育金）"
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500" />
+          <button type="submit"
+            class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl shadow transition">
+            ✨ 免費索取我的專屬流年財務健檢摘要
+          </button>
+        </form>
+
+        <!-- 送出後的確認與資料摘要（方便測試時看到收集到的資料） -->
+        <div id="submit-success" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-900 p-3.5 rounded-xl text-xs space-y-1.5">
+          <div class="font-bold text-sm text-emerald-800">✅ 已收到你的流年健檢資料！</div>
+          <p>專屬顧問將盡快透過你留下的聯絡方式，把完整分析與安全邊際建議傳給你。</p>
+          <div id="collected-summary" class="mt-2 p-2.5 bg-white rounded border border-emerald-100 text-[11px] text-slate-600 font-mono whitespace-pre-line"></div>
         </div>
       </div>
     </section>
@@ -305,43 +301,82 @@
   </main>
 
   <script>
-    function setInitial(wan) {
-      document.getElementById('input-initial-wan').value = wan;
-      updateSimulation();
+    let selectedSign = '牡羊座';
+    let selectedElement = '火象';
+    let selectedTheme = '減壓轉型期';
+    let selectedRate = 6.5;
+
+    function setTargetWan(wan) {
+      document.getElementById('input-target-wan').value = wan;
+      updateReport();
     }
 
-    function formatCurrency(num) {
-      const sign = num < 0 ? '-' : '';
-      return sign + 'NT$ ' + Math.abs(Math.round(num)).toLocaleString('en-US');
-    }
+    // 星座按鈕切換
+    document.querySelectorAll('.zodiac-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.zodiac-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedSign = btn.dataset.sign;
+        selectedElement = btn.dataset.element;
+        updateReport();
+      });
+    });
 
-    const ctx = document.getElementById('wealthChart').getContext('2d');
-    const gradient = ctx.createLinearGradient(0, 0, 0, 280);
-    gradient.addColorStop(0, 'rgba(13, 148, 136, 0.35)');
-    gradient.addColorStop(1, 'rgba(13, 148, 136, 0.02)');
+    // 流年主題切換
+    document.querySelectorAll('.theme-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        selectedTheme = card.dataset.theme;
+        updateReport();
+      });
+    });
 
-    const wealthChart = new Chart(ctx, {
+    // 投資風格切換
+    document.querySelectorAll('.style-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.style-btn').forEach(b => {
+          b.classList.remove('active', 'bg-indigo-50', 'border-indigo-500');
+          b.classList.add('border-slate-200');
+        });
+        btn.classList.add('active', 'bg-indigo-50', 'border-indigo-500');
+        btn.classList.remove('border-slate-200');
+        selectedRate = Number(btn.dataset.rate);
+        updateReport();
+      });
+    });
+
+    // 生活重心多選標籤
+    document.querySelectorAll('.focus-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        chip.classList.toggle('active');
+        updateReport();
+      });
+    });
+
+    // 迷你圖表初始化
+    const ctx = document.getElementById('miniChart').getContext('2d');
+    const miniChart = new Chart(ctx, {
       type: 'line',
       data: {
         labels: [],
         datasets: [
           {
-            label: '累積資產價值',
+            label: '預估累積資產 (萬)',
             data: [],
-            borderColor: '#0f766e',
-            backgroundColor: gradient,
-            borderWidth: 2.5,
+            borderColor: '#6ee7b7',
+            backgroundColor: 'rgba(110, 231, 183, 0.15)',
+            borderWidth: 2,
             fill: true,
             tension: 0.3,
-            pointRadius: 2,
-            pointHoverRadius: 5
+            pointRadius: 2
           },
           {
-            label: '累計投入本金基準線',
+            label: '理想退休目標 (萬)',
             data: [],
-            borderColor: '#94a3b8',
+            borderColor: '#fbbf24',
             borderWidth: 1.5,
-            borderDash: [5, 5],
+            borderDash: [4, 4],
             fill: false,
             pointRadius: 0
           }
@@ -350,169 +385,128 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        interaction: {
-          mode: 'index',
-          intersect: false
-        },
         plugins: {
           legend: {
-            position: 'top',
-            labels: {
-              boxWidth: 12,
-              font: { size: 12 }
-            }
-          },
-          tooltip: {
-            callbacks: {
-              label: function(context) {
-                return context.dataset.label + ': ' + formatCurrency(context.parsed.y);
-              }
-            }
+            labels: { color: '#e2e8f0', font: { size: 11 }, boxWidth: 12 }
           }
         },
         scales: {
           x: {
-            grid: { display: false },
-            ticks: { font: { size: 11 } }
+            ticks: { color: '#94a3b8', font: { size: 10 } },
+            grid: { display: false }
           },
           y: {
             beginAtZero: true,
             ticks: {
-              font: { size: 11 },
-              callback: function(value) {
-                return (value / 10000).toLocaleString() + '萬';
-              }
-            }
+              color: '#94a3b8',
+              font: { size: 10 },
+              callback: v => v.toLocaleString() + '萬'
+            },
+            grid: { color: 'rgba(255,255,255,0.08)' }
           }
         }
       }
     });
 
-    function updateSimulation() {
-      const initialWan = Math.max(0, Number(document.getElementById('input-initial-wan').value) || 0);
-      const initial = initialWan * 10000;
-      const years = Number(document.getElementById('input-years').value) || 15;
-      document.getElementById('label-years').textContent = years + ' 年';
+    const elementHints = {
+      '火象': '火象星座今年行動力與直覺強，容易因為「想快速改變現狀或臨時起意消費」出現破財波動。',
+      '土象': '土象星座今年重視實際安全感，但容易把資金全鎖在低利保守工具，反而追不上通膨與家庭開銷。',
+      '風象': '風象星座今年資訊與人際變動多，財務上最怕分散投資、缺乏紀律，需要建立自動化的專款帳戶。',
+      '水象': '水象星座今年容易為了照顧家人與情緒安全感而超支，務必先幫自己與家庭留好醫療與風險防護網。'
+    };
 
-      // 計算多重資產配置比例與加權報酬率
-      const p1 = Number(document.getElementById('asset1-pct').value) || 0;
-      const r1 = Number(document.getElementById('asset1-rate').value) || 0;
-      const p2 = Number(document.getElementById('asset2-pct').value) || 0;
-      const r2 = Number(document.getElementById('asset2-rate').value) || 0;
-      const p3 = Number(document.getElementById('asset3-pct').value) || 0;
-      const r3 = Number(document.getElementById('asset3-rate').value) || 0;
+    function updateReport() {
+      const years = Number(document.getElementById('input-target-years').value) || 10;
+      const targetWan = Math.max(50, Number(document.getElementById('input-target-wan').value) || 1000);
+      const currentWan = Math.max(0, Number(document.getElementById('input-current-wan').value) || 0);
+      const monthlySave = Number(document.getElementById('input-monthly-save').value) || 0;
 
-      const totalPct = p1 + p2 + p3;
-      const allocSumEl = document.getElementById('alloc-sum');
-      const allocWarnEl = document.getElementById('alloc-warning');
-      allocSumEl.textContent = totalPct + '%';
-      if (Math.abs(totalPct - 100) > 0.01) {
-        allocSumEl.className = 'font-bold text-rose-600';
-        allocWarnEl.classList.remove('hidden');
-      } else {
-        allocSumEl.className = 'font-bold text-teal-700';
-        allocWarnEl.classList.add('hidden');
-      }
+      document.getElementById('label-target-years').textContent = years + ' 年內';
+      document.getElementById('report-title').textContent = `${selectedSign} × ${selectedTheme}`;
+      document.getElementById('res-target').textContent = targetWan.toLocaleString() + ' 萬';
+      document.getElementById('res-years-label').textContent = `${years} 年後預估累積`;
 
-      const weightedRate = totalPct > 0 ? (p1 * r1 + p2 * r2 + p3 * r3) / totalPct : 0;
-      document.getElementById('weighted-rate-display').textContent = weightedRate.toFixed(2) + '%';
-
-      // 計算家庭收支
-      const salary = Number(document.getElementById('inc-salary').value) || 0;
-      const expPersonal = Number(document.getElementById('exp-personal').value) || 0;
-      const expParents = Number(document.getElementById('exp-parents').value) || 0;
-      const expKids = Number(document.getElementById('exp-kids').value) || 0;
-      const expPets = Number(document.getElementById('exp-pets').value) || 0;
-      const expTravel = Number(document.getElementById('exp-travel').value) || 0;
-      const expOther = Number(document.getElementById('exp-other').value) || 0;
-
-      document.getElementById('travel-annual-hint').textContent = '約 ' + ((expTravel * 12) / 10000).toFixed(1) + ' 萬/年';
-
-      const totalExpense = expPersonal + expParents + expKids + expPets + expTravel + expOther;
-      const monthlyNetCashflow = salary - totalExpense;
-
-      document.getElementById('total-income-display').textContent = formatCurrency(salary);
-      document.getElementById('total-expense-display').textContent = '- ' + formatCurrency(totalExpense);
-
-      const netFlowLabel = document.getElementById('net-flow-label');
-      const netFlowDisplay = document.getElementById('net-flow-display');
-      const cardFlowTitle = document.getElementById('card-flow-title');
-      const cardNetFlow = document.getElementById('card-net-flow');
-
-      if (monthlyNetCashflow >= 0) {
-        netFlowLabel.textContent = '每月可投入投資結餘';
-        netFlowDisplay.textContent = '+ ' + formatCurrency(monthlyNetCashflow);
-        netFlowDisplay.className = 'font-bold text-base text-emerald-600';
-        cardFlowTitle.textContent = '每月投資結餘';
-        cardNetFlow.textContent = '+ ' + formatCurrency(monthlyNetCashflow);
-        cardNetFlow.className = 'text-sm sm:text-base font-bold text-emerald-600 mt-1';
-      } else {
-        netFlowLabel.textContent = '每月需從資產池提領補貼';
-        netFlowDisplay.textContent = formatCurrency(Math.abs(monthlyNetCashflow));
-        netFlowDisplay.className = 'font-bold text-base text-amber-600';
-        cardFlowTitle.textContent = '每月淨提領補貼';
-        cardNetFlow.textContent = formatCurrency(Math.abs(monthlyNetCashflow));
-        cardNetFlow.className = 'text-sm sm:text-base font-bold text-amber-600 mt-1';
-      }
-
-      // 更新頂部卡片
-      document.getElementById('card-initial').textContent = formatCurrency(initial);
-      document.getElementById('card-rate').textContent = weightedRate.toFixed(2) + '%';
-
-      // 按月模擬資產變化
+      const initial = currentWan * 10000;
+      const monthlyRate = selectedRate / 100 / 12;
       const labels = [];
-      const fundSeries = [];
-      const baselineSeries = [];
-      const monthlyRate = weightedRate / 100 / 12;
+      const seriesData = [];
+      const targetLine = [];
 
       for (let t = 0; t <= years; t++) {
         labels.push(t + '年');
-        let balance = 0;
-        if (Math.abs(monthlyRate) > 1e-8) {
-          const factor = Math.pow(1 + monthlyRate, t * 12);
-          balance = Math.max(0, initial * factor + monthlyNetCashflow * ((factor - 1) / monthlyRate));
-        } else {
-          balance = Math.max(0, initial + monthlyNetCashflow * 12 * t);
-        }
-        fundSeries.push(Math.round(balance));
-        const cumulativePrincipal = monthlyNetCashflow > 0 ? initial + monthlyNetCashflow * 12 * t : initial;
-        baselineSeries.push(cumulativePrincipal);
+        const factor = Math.pow(1 + monthlyRate, t * 12);
+        const val = Math.max(0, initial * factor + monthlySave * ((factor - 1) / monthlyRate));
+        seriesData.push(Math.round(val / 10000));
+        targetLine.push(targetWan);
       }
 
-      const finalBalance = fundSeries[fundSeries.length - 1];
-      const cardFinal = document.getElementById('card-final');
-      const statusBadge = document.getElementById('status-badge');
-      cardFinal.textContent = formatCurrency(finalBalance);
+      const finalWan = seriesData[seriesData.length - 1];
+      const ratio = Math.min(999, Math.round((finalWan / targetWan) * 100));
+      const gapWan = targetWan - finalWan;
 
-      if (initial === 0 && monthlyNetCashflow <= 0) {
-        cardFinal.className = 'text-sm sm:text-base font-bold text-rose-600 mt-1';
-        statusBadge.textContent = '無自備款且收支赤字';
-        statusBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 font-medium';
-      } else if (finalBalance >= initial && finalBalance > 0) {
-        cardFinal.className = 'text-sm sm:text-base font-bold text-emerald-600 mt-1';
-        statusBadge.textContent = initial === 0 ? '從零複利累積中' : '本金持續成長';
-        statusBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-medium';
-      } else if (finalBalance > 0) {
-        cardFinal.className = 'text-sm sm:text-base font-bold text-amber-600 mt-1';
-        statusBadge.textContent = '溫和消耗本金';
-        statusBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 font-medium';
+      document.getElementById('res-projected').textContent = finalWan.toLocaleString() + ' 萬';
+      document.getElementById('res-ratio').textContent = ratio + '%';
+
+      const gapBadge = document.getElementById('gap-badge');
+      const actionAdvice = document.getElementById('action-advice');
+
+      if (gapWan <= 0) {
+        gapBadge.textContent = '✨ 節奏穩健，可如期達標';
+        gapBadge.className = 'text-xs px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-medium';
+        actionAdvice.textContent = `💡 座標校準建議：照目前步調 ${years} 年後預估可達 ${finalWan.toLocaleString()} 萬，已超越你的目標！接下來重點在於「守成與風險隔離」，避免突發醫療或意外侵蝕已累積的成果。`;
       } else {
-        cardFinal.className = 'text-sm sm:text-base font-bold text-rose-600 mt-1';
-        statusBadge.textContent = '資產提前耗盡';
-        statusBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 font-medium';
+        gapBadge.textContent = `距離目標尚差約 ${gapWan.toLocaleString()} 萬`;
+        gapBadge.className = 'text-xs px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 font-medium';
+        actionAdvice.textContent = `💡 座標校準建議：照目前步調 ${years} 年後約可累積 ${finalWan.toLocaleString()} 萬，距離 ${targetWan.toLocaleString()} 萬還差約 ${gapWan.toLocaleString()} 萬。透過調整配置效率或檢視保單與現金流漏洞，有機會把這段距離補齊。`;
       }
 
-      wealthChart.data.labels = labels;
-      wealthChart.data.datasets[0].data = fundSeries;
-      wealthChart.data.datasets[1].data = baselineSeries;
-      wealthChart.update();
+      const activeFocus = Array.from(document.querySelectorAll('.focus-chip.active')).map(c => c.dataset.focus);
+      const focusText = activeFocus.length > 0 ? activeFocus.join('、') : '家庭整體保障';
+      document.getElementById('zodiac-advice').textContent =
+        `${elementHints[selectedElement]} 搭配你今年最在意的「${focusText}」，建議先將這幾項支出列為年度優先防護專款，再把剩餘現金流投入退休座標。`;
+
+      miniChart.data.labels = labels;
+      miniChart.data.datasets[0].data = seriesData;
+      miniChart.data.datasets[1].data = targetLine;
+      miniChart.update();
     }
 
-    document.querySelectorAll('input').forEach(el => {
-      el.addEventListener('input', updateSimulation);
+    // 表單送出處理（整理收集到的客戶輪廓摘要）
+    document.getElementById('lead-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('lead-name').value.trim();
+      const contact = document.getElementById('lead-contact').value.trim();
+      const note = document.getElementById('lead-note').value.trim() || '無';
+      const years = document.getElementById('input-target-years').value;
+      const targetWan = document.getElementById('input-target-wan').value;
+      const currentWan = document.getElementById('input-current-wan').value;
+      const monthlySave = document.getElementById('input-monthly-save').value;
+      const activeFocus = Array.from(document.querySelectorAll('.focus-chip.active')).map(c => c.dataset.focus).join('、') || '未勾選';
+
+      const summaryText =
+        `【客戶流年財務健檢建檔】
+` +
+        `• 客戶稱呼：${name}（聯絡方式：${contact}）
+` +
+        `• 星座與流年：${selectedSign}｜${selectedTheme}
+` +
+        `• 退休目標：${years} 年內達成 ${targetWan} 萬元
+` +
+        `• 目前底牌：自備 ${currentWan} 萬元｜月存約 ${Number(monthlySave).toLocaleString()} 元（偏好報酬率 ~${selectedRate}%）
+` +
+        `• 家庭守護重心：${activeFocus}
+` +
+        `• 備註問題：${note}`;
+
+      document.getElementById('collected-summary').textContent = summaryText;
+      document.getElementById('submit-success').classList.remove('hidden');
     });
 
-    updateSimulation();
+    ['input-target-years', 'input-target-wan', 'input-current-wan', 'input-monthly-save'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateReport);
+    });
+
+    updateReport();
   </script>
 </body>
 </html>
