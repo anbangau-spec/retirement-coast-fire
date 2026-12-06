@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>退休減壓自備試算器｜半退休 (Coast FIRE) 資產模擬</title>
+  <title>退休減壓自備試算器｜半退休 (Coast FIRE) 資產與家庭現金流模擬</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
@@ -35,33 +35,41 @@
     input[type="range"]::-webkit-slider-thumb:hover {
       transform: scale(1.15);
     }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
   </style>
 </head>
-<body class="min-h-screen pb-12">
+<body class="min-h-screen pb-14">
 
   <!-- 頂部標題區 -->
   <header class="bg-gradient-to-r from-teal-800 to-emerald-700 text-white py-6 px-4 shadow-md">
     <div class="max-w-3xl mx-auto">
-      <h1 class="text-xl sm:text-2xl font-bold tracking-wide">1,000萬轉職減壓資產模擬</h1>
-      <p class="text-teal-100 text-xs sm:text-sm mt-1">調整年化報酬率與每月補貼提領金額，觀察本金變化</p>
+      <h1 class="text-xl sm:text-2xl font-bold tracking-wide">退休減壓與家庭資產配置模擬器</h1>
+      <p class="text-teal-100 text-xs sm:text-sm mt-1">支援「零自備款從零累積」或「既有本金提領配置」，納入家庭撫養與旅遊規劃</p>
     </div>
   </header>
 
   <main class="max-w-3xl mx-auto px-4 mt-6 space-y-6">
 
     <!-- 關鍵數據摘要卡片 -->
-    <section class="grid grid-cols-3 gap-3 sm:gap-4">
-      <div class="bg-white p-3.5 sm:p-4 rounded-xl shadow-sm border border-slate-100">
-        <div class="text-xs text-slate-500 font-medium">起始現金</div>
-        <div id="card-initial" class="text-sm sm:text-lg font-bold text-slate-800 mt-1">NT$ 10,000,000</div>
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-100">
+        <div class="text-xs text-slate-500 font-medium">起始自備款</div>
+        <div id="card-initial" class="text-sm sm:text-base font-bold text-slate-800 mt-1">NT$ 0</div>
       </div>
-      <div class="bg-white p-3.5 sm:p-4 rounded-xl shadow-sm border border-slate-100">
-        <div class="text-xs text-slate-500 font-medium">年化報酬率</div>
-        <div id="card-rate" class="text-sm sm:text-lg font-bold text-slate-800 mt-1">5.0%</div>
+      <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-100">
+        <div class="text-xs text-slate-500 font-medium">綜合年化報酬</div>
+        <div id="card-rate" class="text-sm sm:text-base font-bold text-teal-700 mt-1">6.85%</div>
       </div>
-      <div class="bg-white p-3.5 sm:p-4 rounded-xl shadow-sm border border-slate-100">
-        <div class="text-xs text-slate-500 font-medium">期滿剩餘資產</div>
-        <div id="card-final" class="text-sm sm:text-lg font-bold text-emerald-600 mt-1">NT$ 12,650,000</div>
+      <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-100">
+        <div id="card-flow-title" class="text-xs text-slate-500 font-medium">每月淨現金流</div>
+        <div id="card-net-flow" class="text-sm sm:text-base font-bold text-emerald-600 mt-1">+ NT$ 7,000</div>
+      </div>
+      <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-100">
+        <div class="text-xs text-slate-500 font-medium">期滿累積資產</div>
+        <div id="card-final" class="text-sm sm:text-base font-bold text-emerald-600 mt-1">NT$ 2,190,000</div>
       </div>
     </section>
 
@@ -69,69 +77,227 @@
     <section class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-100">
       <div class="flex items-center justify-between mb-3">
         <h2 class="text-base sm:text-lg font-bold text-slate-800">資產趨勢模擬</h2>
-        <span id="status-badge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-medium">本金持續成長</span>
+        <span id="status-badge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-medium">從零複利累積中</span>
       </div>
       <div class="relative h-64 sm:h-72 w-full">
         <canvas id="wealthChart"></canvas>
       </div>
       <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">
-        *模擬假設每月固定從資產中提領補貼家用，並按月複利計算剩餘本金報酬。
+        *當起始自備款為 0 時，只要「每月主動收入 ＞ 家庭總支出」，每月結餘就會自動投入配置組合按月複利滾存；若收入小於支出則呈現赤字缺口。
       </p>
     </section>
 
-    <!-- 調整參數滑桿區 -->
+    <!-- 1. 自備款與模擬年限（支援 0 元起跳 + 手動輸入） -->
     <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-5">
-      <h2 class="text-base sm:text-lg font-bold text-slate-800 border-b border-slate-100 pb-2">調整轉職財務參數</h2>
+      <h2 class="text-base sm:text-lg font-bold text-slate-800 border-b border-slate-100 pb-2">1. 自備款與模擬期間</h2>
 
-      <!-- 起始現金部位 -->
-      <div>
-        <div class="flex justify-between text-sm mb-2">
-          <span class="font-medium text-slate-700">起始現金部位</span>
-          <span id="label-initial" class="font-bold text-teal-700">1,000 萬</span>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">起始自備款（單位：萬元，無自備請填 0）</label>
+          <div class="flex items-center gap-2">
+            <input type="number" id="input-initial-wan" value="0" min="0" step="10"
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-right font-bold text-teal-800 focus:outline-none focus:border-teal-600" />
+            <span class="text-sm font-medium text-slate-600 shrink-0">萬元</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" onclick="setInitial(0)" class="text-xs px-2.5 py-1 bg-teal-50 border border-teal-200 hover:bg-teal-100 text-teal-800 font-medium rounded-md">0萬 (無自備)</button>
+            <button type="button" onclick="setInitial(200)" class="text-xs px-2.5 py-1 bg-slate-100 hover:bg-teal-50 text-slate-700 rounded-md">200萬</button>
+            <button type="button" onclick="setInitial(500)" class="text-xs px-2.5 py-1 bg-slate-100 hover:bg-teal-50 text-slate-700 rounded-md">500萬</button>
+            <button type="button" onclick="setInitial(1000)" class="text-xs px-2.5 py-1 bg-slate-100 hover:bg-teal-50 text-slate-700 rounded-md">1,000萬</button>
+            <button type="button" onclick="setInitial(2500)" class="text-xs px-2.5 py-1 bg-slate-100 hover:bg-teal-50 text-slate-700 rounded-md">2,500萬</button>
+          </div>
         </div>
-        <input type="range" id="input-initial" min="5000000" max="20000000" step="500000" value="10000000" />
-        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
-          <span>500 萬</span>
-          <span>2,000 萬</span>
+
+        <div>
+          <div class="flex justify-between text-sm mb-1.5">
+            <label class="font-medium text-slate-700">模擬年數</label>
+            <span id="label-years" class="font-bold text-teal-700">15 年</span>
+          </div>
+          <input type="range" id="input-years" min="1" max="40" step="1" value="15" class="mt-2.5" />
+          <div class="flex justify-between text-[11px] text-slate-400 mt-1.5">
+            <span>1 年</span>
+            <span>20 年</span>
+            <span>40 年</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 多重資產配置與報酬率（可自由調整比例與年化報酬，上限無限制） -->
+    <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+        <h2 class="text-base sm:text-lg font-bold text-slate-800">2. 多元財務配置與年化報酬</h2>
+        <div class="text-xs font-medium">
+          配置比例合計：<span id="alloc-sum" class="font-bold text-teal-700">100%</span>
+          <span id="alloc-warning" class="text-rose-600 ml-1 hidden">(建議調整為 100%)</span>
+        </div>
+      </div>
+      <p class="text-xs text-slate-500">無論是既有本金或每月結餘存下的資金，皆依下列比例分配並按各自預期年化報酬率（無 10% 上限）複利計算。</p>
+
+      <div class="space-y-3">
+        <!-- 資產 A -->
+        <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-xl">
+          <div class="col-span-12 sm:col-span-4">
+            <input type="text" id="asset1-name" value="穩健固定收益 / 債券" class="w-full text-sm font-medium bg-white border border-slate-200 rounded-lg px-2.5 py-1.5" />
+          </div>
+          <div class="col-span-6 sm:col-span-4">
+            <div class="text-[11px] text-slate-500 mb-0.5">配置比例 (%)</div>
+            <div class="flex items-center gap-1">
+              <input type="number" id="asset1-pct" value="50" min="0" max="100" step="5" class="w-full text-sm font-bold text-right bg-white border border-slate-200 rounded-lg px-2 py-1" />
+              <span class="text-xs text-slate-500">%</span>
+            </div>
+          </div>
+          <div class="col-span-6 sm:col-span-4">
+            <div class="text-[11px] text-slate-500 mb-0.5">預期年化報酬 (%)</div>
+            <div class="flex items-center gap-1">
+              <input type="number" id="asset1-rate" value="4.5" min="-50" max="100" step="0.5" class="w-full text-sm font-bold text-right text-teal-700 bg-white border border-slate-200 rounded-lg px-2 py-1" />
+              <span class="text-xs text-slate-500">%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 資產 B -->
+        <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-xl">
+          <div class="col-span-12 sm:col-span-4">
+            <input type="text" id="asset2-name" value="高股息 / 指數型 ETF" class="w-full text-sm font-medium bg-white border border-slate-200 rounded-lg px-2.5 py-1.5" />
+          </div>
+          <div class="col-span-6 sm:col-span-4">
+            <div class="text-[11px] text-slate-500 mb-0.5">配置比例 (%)</div>
+            <div class="flex items-center gap-1">
+              <input type="number" id="asset2-pct" value="35" min="0" max="100" step="5" class="w-full text-sm font-bold text-right bg-white border border-slate-200 rounded-lg px-2 py-1" />
+              <span class="text-xs text-slate-500">%</span>
+            </div>
+          </div>
+          <div class="col-span-6 sm:col-span-4">
+            <div class="text-[11px] text-slate-500 mb-0.5">預期年化報酬 (%)</div>
+            <div class="flex items-center gap-1">
+              <input type="number" id="asset2-rate" value="8.0" min="-50" max="100" step="0.5" class="w-full text-sm font-bold text-right text-teal-700 bg-white border border-slate-200 rounded-lg px-2 py-1" />
+              <span class="text-xs text-slate-500">%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 資產 C -->
+        <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-xl">
+          <div class="col-span-12 sm:col-span-4">
+            <input type="text" id="asset3-name" value="成長型股票 / 槓桿部位" class="w-full text-sm font-medium bg-white border border-slate-200 rounded-lg px-2.5 py-1.5" />
+          </div>
+          <div class="col-span-6 sm:col-span-4">
+            <div class="text-[11px] text-slate-500 mb-0.5">配置比例 (%)</div>
+            <div class="flex items-center gap-1">
+              <input type="number" id="asset3-pct" value="15" min="0" max="100" step="5" class="w-full text-sm font-bold text-right bg-white border border-slate-200 rounded-lg px-2 py-1" />
+              <span class="text-xs text-slate-500">%</span>
+            </div>
+          </div>
+          <div class="col-span-6 sm:col-span-4">
+            <div class="text-[11px] text-slate-500 mb-0.5">預期年化報酬 (%)</div>
+            <div class="flex items-center gap-1">
+              <input type="number" id="asset3-rate" value="12.0" min="-50" max="100" step="0.5" class="w-full text-sm font-bold text-right text-teal-700 bg-white border border-slate-200 rounded-lg px-2 py-1" />
+              <span class="text-xs text-slate-500">%</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- 每月需提領補貼家用 -->
-      <div>
-        <div class="flex justify-between text-sm mb-2">
-          <span class="font-medium text-slate-700">每月需提領補貼家用</span>
-          <span id="label-withdraw" class="font-bold text-teal-700">NT$ 35,000</span>
+      <div class="flex justify-between items-center bg-teal-50/70 px-4 py-2.5 rounded-xl text-sm">
+        <span class="text-slate-700 font-medium">加權平均年化報酬率</span>
+        <span id="weighted-rate-display" class="font-bold text-teal-800 text-base">6.85%</span>
+      </div>
+    </section>
+
+    <!-- 3. 家庭每月收支明細（父母、小孩、寵物、旅遊規劃與生活開銷） -->
+    <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h2 class="text-base sm:text-lg font-bold text-slate-800">3. 家庭每月收支與生活規劃明細</h2>
+        <span class="text-xs text-slate-500">單位：新台幣 (元/月)</span>
+      </div>
+
+      <!-- 主動月收入 -->
+      <div class="bg-emerald-50/60 p-3.5 rounded-xl border border-emerald-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <label class="text-sm font-bold text-emerald-900">每月主動總收入（工作薪資 / 副業）</label>
+          <p class="text-[11px] text-emerald-700">若無自備款，需靠主動收入大於支出來累積資產</p>
         </div>
-        <input type="range" id="input-withdraw" min="0" max="100000" step="5000" value="35000" />
-        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
-          <span>NT$ 0</span>
-          <span>NT$ 100,000</span>
+        <div class="flex items-center gap-1.5 sm:w-44">
+          <span class="text-xs text-slate-500">NT$</span>
+          <input type="number" id="inc-salary" value="100000" min="0" step="1000"
+            class="w-full px-3 py-1.5 border border-emerald-300 rounded-lg text-right font-bold text-emerald-800 bg-white" />
         </div>
       </div>
 
-      <!-- 預期年化報酬率 -->
-      <div>
-        <div class="flex justify-between text-sm mb-2">
-          <span class="font-medium text-slate-700">預期年化報酬率 (%)</span>
-          <span id="label-rate" class="font-bold text-teal-700">5.0%</span>
+      <!-- 家庭各項每月支出 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+        <div class="p-3 border border-slate-200 rounded-xl">
+          <label class="block text-xs font-medium text-slate-600 mb-1">夫妻 / 個人基本生活與房貸車貸</label>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs text-slate-400">NT$</span>
+            <input type="number" id="exp-personal" value="35000" min="0" step="1000"
+              class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-right font-bold text-slate-800" />
+          </div>
         </div>
-        <input type="range" id="input-rate" min="1" max="10" step="0.5" value="5" />
-        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
-          <span>1.0%</span>
-          <span>10.0%</span>
+
+        <div class="p-3 border border-slate-200 rounded-xl">
+          <label class="block text-xs font-medium text-slate-600 mb-1">父母雙親孝親 / 醫療長照預備</label>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs text-slate-400">NT$</span>
+            <input type="number" id="exp-parents" value="15000" min="0" step="1000"
+              class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-right font-bold text-slate-800" />
+          </div>
+        </div>
+
+        <div class="p-3 border border-slate-200 rounded-xl">
+          <label class="block text-xs font-medium text-slate-600 mb-1">小孩撫養 / 學費才藝 / 教育金</label>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs text-slate-400">NT$</span>
+            <input type="number" id="exp-kids" value="25000" min="0" step="1000"
+              class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-right font-bold text-slate-800" />
+          </div>
+        </div>
+
+        <div class="p-3 border border-slate-200 rounded-xl">
+          <label class="block text-xs font-medium text-slate-600 mb-1">寵物飼料 / 美容 / 醫療照護</label>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs text-slate-400">NT$</span>
+            <input type="number" id="exp-pets" value="5000" min="0" step="500"
+              class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-right font-bold text-slate-800" />
+          </div>
+        </div>
+
+        <div class="p-3 border border-teal-200 bg-teal-50/30 rounded-xl">
+          <div class="flex justify-between items-center mb-1">
+            <label class="block text-xs font-medium text-teal-900">旅遊規劃（國內外渡假按月攤提）</label>
+            <span id="travel-annual-hint" class="text-[11px] text-teal-700 font-medium">約 9.6 萬/年</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs text-slate-400">NT$</span>
+            <input type="number" id="exp-travel" value="8000" min="0" step="1000"
+              class="w-full px-2.5 py-1.5 border border-teal-200 bg-white rounded-lg text-right font-bold text-teal-900" />
+          </div>
+        </div>
+
+        <div class="p-3 border border-slate-200 rounded-xl">
+          <label class="block text-xs font-medium text-slate-600 mb-1">其他年度攤提（保險費、稅金、緊急預備）</label>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs text-slate-400">NT$</span>
+            <input type="number" id="exp-other" value="5000" min="0" step="1000"
+              class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-right font-bold text-slate-800" />
+          </div>
         </div>
       </div>
 
-      <!-- 模擬年數 -->
-      <div>
-        <div class="flex justify-between text-sm mb-2">
-          <span class="font-medium text-slate-700">模擬年數</span>
-          <span id="label-years" class="font-bold text-teal-700">15 年</span>
+      <!-- 收支結算摘要列 -->
+      <div class="bg-slate-100 p-4 rounded-xl space-y-1.5 text-sm">
+        <div class="flex justify-between text-slate-600">
+          <span>每月主動總收入</span>
+          <span id="total-income-display" class="font-bold text-emerald-700">NT$ 100,000</span>
         </div>
-        <input type="range" id="input-years" min="5" max="30" step="1" value="15" />
-        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
-          <span>5 年</span>
-          <span>30 年</span>
+        <div class="flex justify-between text-slate-600">
+          <span>減：每月家庭總支出合計</span>
+          <span id="total-expense-display" class="font-bold text-slate-800">- NT$ 93,000</span>
+        </div>
+        <div class="border-t border-slate-200 pt-1.5 flex justify-between items-center">
+          <span id="net-flow-label" class="font-bold text-slate-800">每月可投入投資結餘</span>
+          <span id="net-flow-display" class="font-bold text-base text-emerald-600">+ NT$ 7,000</span>
         </div>
       </div>
     </section>
@@ -139,23 +305,14 @@
   </main>
 
   <script>
-    const inputInitial = document.getElementById('input-initial');
-    const inputWithdraw = document.getElementById('input-withdraw');
-    const inputRate = document.getElementById('input-rate');
-    const inputYears = document.getElementById('input-years');
-
-    const labelInitial = document.getElementById('label-initial');
-    const labelWithdraw = document.getElementById('label-withdraw');
-    const labelRate = document.getElementById('label-rate');
-    const labelYears = document.getElementById('label-years');
-
-    const cardInitial = document.getElementById('card-initial');
-    const cardRate = document.getElementById('card-rate');
-    const cardFinal = document.getElementById('card-final');
-    const statusBadge = document.getElementById('status-badge');
+    function setInitial(wan) {
+      document.getElementById('input-initial-wan').value = wan;
+      updateSimulation();
+    }
 
     function formatCurrency(num) {
-      return 'NT$ ' + Math.round(num).toLocaleString('en-US');
+      const sign = num < 0 ? '-' : '';
+      return sign + 'NT$ ' + Math.abs(Math.round(num)).toLocaleString('en-US');
     }
 
     const ctx = document.getElementById('wealthChart').getContext('2d');
@@ -169,7 +326,7 @@
         labels: [],
         datasets: [
           {
-            label: '剩餘資產價值',
+            label: '累積資產價值',
             data: [],
             borderColor: '#0f766e',
             backgroundColor: gradient,
@@ -180,7 +337,7 @@
             pointHoverRadius: 5
           },
           {
-            label: '原始本金基準線',
+            label: '累計投入本金基準線',
             data: [],
             borderColor: '#94a3b8',
             borderWidth: 1.5,
@@ -219,7 +376,7 @@
             ticks: { font: { size: 11 } }
           },
           y: {
-            beginAtZero: false,
+            beginAtZero: true,
             ticks: {
               font: { size: 11 },
               callback: function(value) {
@@ -232,50 +389,115 @@
     });
 
     function updateSimulation() {
-      const initial = Number(inputInitial.value);
-      const withdraw = Number(inputWithdraw.value);
-      const rate = Number(inputRate.value);
-      const years = Number(inputYears.value);
+      const initialWan = Math.max(0, Number(document.getElementById('input-initial-wan').value) || 0);
+      const initial = initialWan * 10000;
+      const years = Number(document.getElementById('input-years').value) || 15;
+      document.getElementById('label-years').textContent = years + ' 年';
 
-      labelInitial.textContent = (initial / 10000).toLocaleString() + ' 萬';
-      labelWithdraw.textContent = formatCurrency(withdraw);
-      labelRate.textContent = rate.toFixed(1) + '%';
-      labelYears.textContent = years + ' 年';
+      // 計算多重資產配置比例與加權報酬率
+      const p1 = Number(document.getElementById('asset1-pct').value) || 0;
+      const r1 = Number(document.getElementById('asset1-rate').value) || 0;
+      const p2 = Number(document.getElementById('asset2-pct').value) || 0;
+      const r2 = Number(document.getElementById('asset2-rate').value) || 0;
+      const p3 = Number(document.getElementById('asset3-pct').value) || 0;
+      const r3 = Number(document.getElementById('asset3-rate').value) || 0;
 
-      cardInitial.textContent = formatCurrency(initial);
-      cardRate.textContent = rate.toFixed(1) + '%';
+      const totalPct = p1 + p2 + p3;
+      const allocSumEl = document.getElementById('alloc-sum');
+      const allocWarnEl = document.getElementById('alloc-warning');
+      allocSumEl.textContent = totalPct + '%';
+      if (Math.abs(totalPct - 100) > 0.01) {
+        allocSumEl.className = 'font-bold text-rose-600';
+        allocWarnEl.classList.remove('hidden');
+      } else {
+        allocSumEl.className = 'font-bold text-teal-700';
+        allocWarnEl.classList.add('hidden');
+      }
 
+      const weightedRate = totalPct > 0 ? (p1 * r1 + p2 * r2 + p3 * r3) / totalPct : 0;
+      document.getElementById('weighted-rate-display').textContent = weightedRate.toFixed(2) + '%';
+
+      // 計算家庭收支
+      const salary = Number(document.getElementById('inc-salary').value) || 0;
+      const expPersonal = Number(document.getElementById('exp-personal').value) || 0;
+      const expParents = Number(document.getElementById('exp-parents').value) || 0;
+      const expKids = Number(document.getElementById('exp-kids').value) || 0;
+      const expPets = Number(document.getElementById('exp-pets').value) || 0;
+      const expTravel = Number(document.getElementById('exp-travel').value) || 0;
+      const expOther = Number(document.getElementById('exp-other').value) || 0;
+
+      document.getElementById('travel-annual-hint').textContent = '約 ' + ((expTravel * 12) / 10000).toFixed(1) + ' 萬/年';
+
+      const totalExpense = expPersonal + expParents + expKids + expPets + expTravel + expOther;
+      const monthlyNetCashflow = salary - totalExpense;
+
+      document.getElementById('total-income-display').textContent = formatCurrency(salary);
+      document.getElementById('total-expense-display').textContent = '- ' + formatCurrency(totalExpense);
+
+      const netFlowLabel = document.getElementById('net-flow-label');
+      const netFlowDisplay = document.getElementById('net-flow-display');
+      const cardFlowTitle = document.getElementById('card-flow-title');
+      const cardNetFlow = document.getElementById('card-net-flow');
+
+      if (monthlyNetCashflow >= 0) {
+        netFlowLabel.textContent = '每月可投入投資結餘';
+        netFlowDisplay.textContent = '+ ' + formatCurrency(monthlyNetCashflow);
+        netFlowDisplay.className = 'font-bold text-base text-emerald-600';
+        cardFlowTitle.textContent = '每月投資結餘';
+        cardNetFlow.textContent = '+ ' + formatCurrency(monthlyNetCashflow);
+        cardNetFlow.className = 'text-sm sm:text-base font-bold text-emerald-600 mt-1';
+      } else {
+        netFlowLabel.textContent = '每月需從資產池提領補貼';
+        netFlowDisplay.textContent = formatCurrency(Math.abs(monthlyNetCashflow));
+        netFlowDisplay.className = 'font-bold text-base text-amber-600';
+        cardFlowTitle.textContent = '每月淨提領補貼';
+        cardNetFlow.textContent = formatCurrency(Math.abs(monthlyNetCashflow));
+        cardNetFlow.className = 'text-sm sm:text-base font-bold text-amber-600 mt-1';
+      }
+
+      // 更新頂部卡片
+      document.getElementById('card-initial').textContent = formatCurrency(initial);
+      document.getElementById('card-rate').textContent = weightedRate.toFixed(2) + '%';
+
+      // 按月模擬資產變化
       const labels = [];
       const fundSeries = [];
       const baselineSeries = [];
-      const monthlyRate = rate / 100 / 12;
+      const monthlyRate = weightedRate / 100 / 12;
 
       for (let t = 0; t <= years; t++) {
         labels.push(t + '年');
         let balance = 0;
-        if (monthlyRate > 0) {
+        if (Math.abs(monthlyRate) > 1e-8) {
           const factor = Math.pow(1 + monthlyRate, t * 12);
-          balance = Math.max(0, initial * factor - withdraw * ((factor - 1) / monthlyRate));
+          balance = Math.max(0, initial * factor + monthlyNetCashflow * ((factor - 1) / monthlyRate));
         } else {
-          balance = Math.max(0, initial - withdraw * 12 * t);
+          balance = Math.max(0, initial + monthlyNetCashflow * 12 * t);
         }
         fundSeries.push(Math.round(balance));
-        baselineSeries.push(initial);
+        const cumulativePrincipal = monthlyNetCashflow > 0 ? initial + monthlyNetCashflow * 12 * t : initial;
+        baselineSeries.push(cumulativePrincipal);
       }
 
       const finalBalance = fundSeries[fundSeries.length - 1];
+      const cardFinal = document.getElementById('card-final');
+      const statusBadge = document.getElementById('status-badge');
       cardFinal.textContent = formatCurrency(finalBalance);
 
-      if (finalBalance >= initial) {
-        cardFinal.className = 'text-sm sm:text-lg font-bold text-emerald-600 mt-1';
-        statusBadge.textContent = '本金持續成長';
+      if (initial === 0 && monthlyNetCashflow <= 0) {
+        cardFinal.className = 'text-sm sm:text-base font-bold text-rose-600 mt-1';
+        statusBadge.textContent = '無自備款且收支赤字';
+        statusBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 font-medium';
+      } else if (finalBalance >= initial && finalBalance > 0) {
+        cardFinal.className = 'text-sm sm:text-base font-bold text-emerald-600 mt-1';
+        statusBadge.textContent = initial === 0 ? '從零複利累積中' : '本金持續成長';
         statusBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-medium';
       } else if (finalBalance > 0) {
-        cardFinal.className = 'text-sm sm:text-lg font-bold text-amber-600 mt-1';
+        cardFinal.className = 'text-sm sm:text-base font-bold text-amber-600 mt-1';
         statusBadge.textContent = '溫和消耗本金';
         statusBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 font-medium';
       } else {
-        cardFinal.className = 'text-sm sm:text-lg font-bold text-rose-600 mt-1';
+        cardFinal.className = 'text-sm sm:text-base font-bold text-rose-600 mt-1';
         statusBadge.textContent = '資產提前耗盡';
         statusBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 font-medium';
       }
@@ -286,7 +508,7 @@
       wealthChart.update();
     }
 
-    [inputInitial, inputWithdraw, inputRate, inputYears].forEach(el => {
+    document.querySelectorAll('input').forEach(el => {
       el.addEventListener('input', updateSimulation);
     });
 
