@@ -1,1 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>退休減壓自備試算器｜半退休（Coast FIRE）現金流藍圖</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #0f766e;
+      cursor: pointer;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.4);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+  </style>
+</head>
+<body class="antialiased">
 
+  <header class="bg-gradient-to-br from-teal-900 via-teal-800 to-slate-900 text-white py-14 px-4 shadow-lg">
+    <div class="max-w-5xl mx-auto text-center">
+      <span class="inline-block bg-teal-700/70 text-teal-100 text-xs font-semibold px-3 py-1 rounded-full tracking-wider mb-4 border border-teal-500/40">
+        COAST FIRE 減壓轉職・半退休現金流評估
+      </span>
+      <h1 class="text-3xl md:text-5xl font-black tracking-tight leading-tight mb-4">
+        不用存到幾千萬，也能提前告別高壓人生
+      </h1>
+      <p class="text-teal-100/90 text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
+        手邊有一筆自備現金，想換一份準時下班、低壓力的工作？透過下方互動試算，立刻看清你的「被動現金流」能幫你分擔多少生活重擔。
+      </p>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 -mt-8 pb-20 space-y-12">
+
+    <section class="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 md:p-10">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+        <div>
+          <h2 class="text-xl md:text-2xl font-bold text-slate-800">退休減壓自備試算器</h2>
+          <p class="text-sm text-slate-500 mt-1">拖動滑桿或點選右側預設路線，即時模擬未來資產水位</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="applyPreset(3.0)" class="px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 hover:border-teal-600 hover:bg-teal-50 text-slate-700 transition">
+            🛡️ 保守防禦 (3%)
+          </button>
+          <button onclick="applyPreset(5.0)" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-teal-600 text-white shadow-sm hover:bg-teal-700 transition">
+            ⚖️ 穩健配息 (5%)
+          </button>
+          <button onclick="applyPreset(6.5)" class="px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 hover:border-teal-600 hover:bg-teal-50 text-slate-700 transition">
+            🚀 股債雙引擎 (6.5%)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-8">
+        <div class="lg:col-span-5 space-y-6 bg-slate-50/80 p-6 rounded-xl border border-slate-200/70">
+          <div>
+            <div class="flex justify-between items-baseline mb-2">
+              <label for="initialCash" class="text-sm font-bold text-slate-700">1. 現有自備現金部位</label>
+              <span id="initialCashVal" class="text-lg font-extrabold text-teal-700">1,000 萬元</span>
+            </div>
+            <input type="range" id="initialCash" min="200" max="3000" step="50" value="1000" />
+            <div class="flex justify-between text-xs text-slate-400 mt-1">
+              <span>200 萬</span>
+              <span>1,500 萬</span>
+              <span>3,000 萬</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between items-baseline mb-2">
+              <label for="monthlyExpense" class="text-sm font-bold text-slate-700">2. 每月家庭必要總開銷</label>
+              <span id="monthlyExpenseVal" class="text-lg font-extrabold text-slate-800">8.0 萬元</span>
+            </div>
+            <input type="range" id="monthlyExpense" min="3" max="20" step="0.5" value="8" />
+            <div class="flex justify-between text-xs text-slate-400 mt-1">
+              <span>3 萬</span>
+              <span>10 萬</span>
+              <span>20 萬</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between items-baseline mb-2">
+              <label for="newSalary" class="text-sm font-bold text-slate-700">3. 換低壓工作後期望月薪</label>
+              <span id="newSalaryVal" class="text-lg font-extrabold text-slate-800">4.5 萬元</span>
+            </div>
+            <input type="range" id="newSalary" min="0" max="15" step="0.5" value="4.5" />
+            <div class="flex justify-between text-xs text-slate-400 mt-1">
+              <span>0 萬 (全退)</span>
+              <span>7.5 萬</span>
+              <span>15 萬</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between items-baseline mb-2">
+              <label for="annualRate" class="text-sm font-bold text-slate-700">4. 資金預期年化報酬率</label>
+              <span id="annualRateVal" class="text-lg font-extrabold text-teal-700">5.0 %</span>
+            </div>
+            <input type="range" id="annualRate" min="1" max="10" step="0.5" value="5" />
+            <div class="flex justify-between text-xs text-slate-400 mt-1">
+              <span>1% (定存)</span>
+              <span>5% (穩健)</span>
+              <span>10% (積極)</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between items-baseline mb-2">
+              <label for="years" class="text-sm font-bold text-slate-700">5. 模擬觀察期間</label>
+              <span id="yearsVal" class="text-lg font-extrabold text-slate-800">15 年</span>
+            </div>
+            <input type="range" id="years" min="5" max="30" step="1" value="15" />
+            <div class="flex justify-between text-xs text-slate-400 mt-1">
+              <span>5 年</span>
+              <span>15 年</span>
+              <span>30 年</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 flex flex-col justify-between space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-teal-50/70 border border-teal-100 rounded-xl p-4">
+              <p class="text-xs font-semibold text-teal-800">資產每月預估生息</p>
+              <p id="monthlyPassiveIncome" class="text-2xl font-black text-teal-700 mt-1">4.17 萬</p>
+              <p class="text-[11px] text-teal-600/80 mt-1">按起始本金 × 年化報酬估算</p>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4">
+              <p class="text-xs font-semibold text-slate-600">每月需提領補貼缺口</p>
+              <p id="monthlyGap" class="text-2xl font-black text-slate-800 mt-1">3.50 萬</p>
+              <p class="text-[11px] text-slate-500 mt-1">總開銷 − 轉職後新月薪</p>
+            </div>
+
+            <div id="finalBalanceCard" class="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+              <p class="text-xs font-semibold text-emerald-800"><span id="summaryYears">15</span> 年後期滿剩餘資產</p>
+              <p id="finalBalance" class="text-2xl font-black text-emerald-700 mt-1">1,168 萬</p>
+              <p id="statusBadge" class="text-[11px] font-bold text-emerald-700 mt-1">✅ 本金持續正成長</p>
+            </div>
+          </div>
+
+          <div id="diagnosisBox" class="p-4 rounded-xl bg-teal-900 text-white text-sm leading-relaxed shadow-sm"></div>
+
+          <div class="bg-white border border-slate-100 rounded-xl p-4 shadow-inner">
+            <div class="relative h-72 w-full">
+              <canvas id="wealthChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl shadow-lg border border-slate-100 p-6 md:p-10">
+      <div class="mb-6">
+        <span class="text-xs font-bold text-teal-600 uppercase tracking-wider">ASSET ALLOCATION GUIDE</span>
+        <h2 class="text-2xl font-bold text-slate-800 mt-1">三種退休減壓資金配置路線比較</h2>
+        <p class="text-sm text-slate-500 mt-1">以 1,000 萬自備資金為基準，依風險承受度與轉職收入選擇最適合的策略</p>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-y border-slate-200 text-slate-700 text-sm">
+              <th class="py-4 px-4 font-bold">配置路線</th>
+              <th class="py-4 px-4 font-bold">主要工具組合</th>
+              <th class="py-4 px-4 font-bold">預期年化報酬</th>
+              <th class="py-4 px-4 font-bold">1,000萬月領參考</th>
+              <th class="py-4 px-4 font-bold">適合對象與注意事項</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-sm text-slate-600">
+            <tr class="hover:bg-slate-50/70 transition">
+              <td class="py-4 px-4 font-bold text-slate-800">🛡️ 保守防禦型</td>
+              <td class="py-4 px-4">高利活存、台幣/美金定存、短天期公債</td>
+              <td class="py-4 px-4 font-semibold text-slate-700">2.5% – 3.5%</td>
+              <td class="py-4 px-4 font-bold text-teal-700">約 2.1 – 2.9 萬</td>
+              <td class="py-4 px-4">完全不能接受本金波動者；適合轉任月薪 5 萬以上穩定正職，需留意長期通膨購買力下降。</td>
+            </tr>
+            <tr class="bg-teal-50/30 hover:bg-teal-50/60 transition">
+              <td class="py-4 px-4 font-bold text-teal-800">
+                ⚖️ 穩健現金流型 <span class="ml-1 text-[11px] bg-teal-600 text-white px-2 py-0.5 rounded-full">熱門</span>
+              </td>
+              <td class="py-4 px-4">高股息 ETF、投資級公司債、分紅/類全委保單</td>
+              <td class="py-4 px-4 font-semibold text-teal-700">4.5% – 6.0%</td>
+              <td class="py-4 px-4 font-bold text-teal-700">約 3.8 – 5.0 萬</td>
+              <td class="py-4 px-4">希望每月有明確現金入帳補貼家用者；適合轉任顧問約、兼職或彈性工作，需預留 1 年緊急預備金。</td>
+            </tr>
+            <tr class="hover:bg-slate-50/70 transition">
+              <td class="py-4 px-4 font-bold text-slate-800">🚀 股債雙引擎型</td>
+              <td class="py-4 px-4">全球/台美市值型 ETF (60%) + 投資級債券 (40%)</td>
+              <td class="py-4 px-4 font-semibold text-slate-700">6.0% – 7.5%</td>
+              <td class="py-4 px-4 font-bold text-teal-700">約 5.0 – 6.2 萬<br><span class="text-xs font-normal text-slate-400">(含資本利得)</span></td>
+              <td class="py-4 px-4">距離完全退休還有 10 年以上、可承受短期股災帳面回檔者；抗通膨能力最強。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="bg-gradient-to-r from-slate-800 to-teal-900 rounded-2xl p-8 md:p-10 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
+      <div class="space-y-2 max-w-xl">
+        <h3 class="text-2xl font-bold">想把這份試算變成專屬你的「減壓轉職配置藍圖」？</h3>
+        <p class="text-teal-100/90 text-sm leading-relaxed">
+          每個家庭的房貸、稅務、勞健保與醫療保障結構都不同。歡迎預約一對一財務現金流健檢，幫你避開轉職空窗期的隱形財務風險。
+        </p>
+      </div>
+      <div class="shrink-0">
+        <a href="#contact" onclick="alert('這裡可以串接你的 LINE 官方帳號、Google 表單或預約系統連結！')" class="inline-block bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold px-7 py-4 rounded-xl shadow-lg transition transform hover:-translate-y-0.5">
+          免費索取專屬配置建議 →
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-slate-900 text-slate-400 text-xs py-8 px-4 text-center">
+    <div class="max-w-4xl mx-auto space-y-2">
+      <p>© 2026 退休減壓自備試算器｜本工具僅供財務規劃模擬參考，不構成任何投資買賣建議。</p>
+      <p>實際投資報酬率隨市場波動而異，進行重大職涯與資產調整前，建議預留 12～24 個月緊急預備金。</p>
+    </div>
+  </footer>
+
+  <script>
+    const inputs = {
+      initialCash: document.getElementById('initialCash'),
+      monthlyExpense: document.getElementById('monthlyExpense'),
+      newSalary: document.getElementById('newSalary'),
+      annualRate: document.getElementById('annualRate'),
+      years: document.getElementById('years')
+    };
+
+    const displays = {
+      initialCashVal: document.getElementById('initialCashVal'),
+      monthlyExpenseVal: document.getElementById('monthlyExpenseVal'),
+      newSalaryVal: document.getElementById('newSalaryVal'),
+      annualRateVal: document.getElementById('annualRateVal'),
+      yearsVal: document.getElementById('yearsVal'),
+      monthlyPassiveIncome: document.getElementById('monthlyPassiveIncome'),
+      monthlyGap: document.getElementById('monthlyGap'),
+      summaryYears: document.getElementById('summaryYears'),
+      finalBalance: document.getElementById('finalBalance'),
+      finalBalanceCard: document.getElementById('finalBalanceCard'),
+      statusBadge: document.getElementById('statusBadge'),
+      diagnosisBox: document.getElementById('diagnosisBox')
+    };
+
+    const ctx = document.getElementById('wealthChart').getContext('2d');
+    const wealthChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [
+          {
+            label: '預估剩餘資產 (萬元)',
+            data: [],
+            borderColor: '#0f766e',
+            backgroundColor: 'rgba(15, 118, 110, 0.12)',
+            borderWidth: 3,
+            pointRadius: 3,
+            pointHoverRadius: 6,
+            fill: true,
+            tension: 0.25
+          },
+          {
+            label: '原始自備本金基準線 (萬元)',
+            data: [],
+            borderColor: '#94a3b8',
+            borderWidth: 2,
+            borderDash: [6, 6],
+            pointRadius: 0,
+            fill: false
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: {
+              usePointStyle: true,
+              font: { family: "'Noto Sans TC', sans-serif", size: 12 }
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return `${context.dataset.label}: ${Number(context.raw).toLocaleString()} 萬元`;
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { color: '#f1f5f9' },
+            ticks: {
+              callback: function(value) { return value.toLocaleString() + ' 萬'; },
+              font: { size: 11 }
+            }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { font: { size: 11 } }
+          }
+        }
+      }
+    });
+
+    function updateSimulation() {
+      const cash = parseFloat(inputs.initialCash.value);
+      const expense = parseFloat(inputs.monthlyExpense.value);
+      const salary = parseFloat(inputs.newSalary.value);
+      const rate = parseFloat(inputs.annualRate.value);
+      const years = parseInt(inputs.years.value, 10);
+
+      displays.initialCashVal.textContent = `${cash.toLocaleString()} 萬元`;
+      displays.monthlyExpenseVal.textContent = `${expense.toFixed(1)} 萬元`;
+      displays.newSalaryVal.textContent = `${salary.toFixed(1)} 萬元`;
+      displays.annualRateVal.textContent = `${rate.toFixed(1)} %`;
+      displays.yearsVal.textContent = `${years} 年`;
+      displays.summaryYears.textContent = years;
+
+      const monthlyPassive = (cash * (rate / 100)) / 12;
+      const monthlyGap = Math.max(0, expense - salary);
+
+      displays.monthlyPassiveIncome.textContent = `${monthlyPassive.toFixed(2)} 萬`;
+      displays.monthlyGap.textContent = `${monthlyGap.toFixed(2)} 萬`;
+
+      const labels = ['現在'];
+      const balanceData = [cash];
+      const baselineData = [cash];
+
+      let currentBalance = cash;
+      const monthlyRate = (rate / 100) / 12;
+      let depletedYear = null;
+
+      for (let y = 1; y <= years; y++) {
+        for (let m = 1; m <= 12; m++) {
+          if (currentBalance > 0) {
+            currentBalance = currentBalance * (1 + monthlyRate) - monthlyGap;
+            if (currentBalance <= 0) {
+              currentBalance = 0;
+              if (depletedYear === null) depletedYear = y;
+            }
+          }
+        }
+        labels.push(`第 ${y} 年`);
+        balanceData.push(Math.round(currentBalance));
+        baselineData.push(cash);
+      }
+
+      const finalVal = Math.round(currentBalance);
+      displays.finalBalance.textContent = `${finalVal.toLocaleString()} 萬元`;
+
+      if (finalVal >= cash) {
+        displays.finalBalanceCard.className = 'bg-emerald-50 border border-emerald-200 rounded-xl p-4';
+        displays.finalBalance.className = 'text-2xl font-black text-emerald-700 mt-1';
+        displays.statusBadge.className = 'text-[11px] font-bold text-emerald-700 mt-1';
+        displays.statusBadge.textContent = '✅ 本金持續正成長（永續現金流）';
+        displays.diagnosisBox.innerHTML = `💡 <strong>減壓可行性極高：</strong>你的被動收益（每月約 <strong>${monthlyPassive.toFixed(2)} 萬</strong>）已完全覆蓋轉職後的收支缺口（每月 <strong>${monthlyGap.toFixed(2)} 萬</strong>）。你現在就能安心選擇較低壓的工作，本金在 ${years} 年後還會成長至 <strong>${finalVal.toLocaleString()} 萬元</strong>！`;
+      } else if (finalVal > 0) {
+        displays.finalBalanceCard.className = 'bg-amber-50 border border-amber-200 rounded-xl p-4';
+        displays.finalBalance.className = 'text-2xl font-black text-amber-700 mt-1';
+        displays.statusBadge.className = 'text-[11px] font-bold text-amber-700 mt-1';
+        displays.statusBadge.textContent = '⚠️ 溫和消耗本金（仍在安全範圍）';
+        displays.diagnosisBox.innerHTML = `⚖️ <strong>可順利過渡的半退休方案：</strong>每月需微幅動用部分本金補貼生活費，${years} 年後仍保有 <strong>${finalVal.toLocaleString()} 萬元</strong>。若想讓本金完全不縮水，只要將新工作月薪提高至 <strong>${Math.max(0, expense - monthlyPassive).toFixed(1)} 萬元</strong> 即可打平。`;
+      } else {
+        displays.finalBalanceCard.className = 'bg-rose-50 border border-rose-200 rounded-xl p-4';
+        displays.finalBalance.className = 'text-2xl font-black text-rose-700 mt-1';
+        displays.statusBadge.className = 'text-[11px] font-bold text-rose-700 mt-1';
+        displays.statusBadge.textContent = `🚨 資金將於第 ${depletedYear} 年提前用罄`;
+        displays.diagnosisBox.innerHTML = `🚨 <strong>提領壓力過高警訊：</strong>以目前開銷與報酬率估算，自備資金將在 <strong>第 ${depletedYear} 年</strong>耗盡。建議將轉職後的期望月薪設定在 <strong>${Math.max(0, expense - monthlyPassive).toFixed(1)} 萬元</strong> 以上，或先降低每月固定開銷再啟動轉職。`;
+      }
+
+      wealthChart.data.labels = labels;
+      wealthChart.data.datasets[0].data = balanceData;
+      wealthChart.data.datasets[1].data = baselineData;
+      wealthChart.update();
+    }
+
+    function applyPreset(targetRate) {
+      inputs.annualRate.value = targetRate;
+      updateSimulation();
+    }
+
+    Object.values(inputs).forEach(input => {
+      input.addEventListener('input', updateSimulation);
+    });
+
+    updateSimulation();
+  </script>
+</body>
+</html>
